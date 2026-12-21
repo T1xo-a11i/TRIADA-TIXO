@@ -63,9 +63,11 @@ app.post("/api/auth", (req, res) => {
 app.use("/api", (req, res, next) => {
   if (req.path === "/health" || req.path === "/auth") return next();
   requireAuth(req, res, () => {
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
-    if (!rateLimit(requestWindows, ip, 30, 10 * 60 * 1000)) {
-      return res.status(429).json({ error: "Лимит запросов исчерпан. Попробуй позже." });
+    if (req.method === "POST" && req.path === "/run") {
+      const ip = req.ip || req.socket.remoteAddress || "unknown";
+      if (!rateLimit(requestWindows, ip, 5, 10 * 60 * 1000)) {
+        return res.status(429).json({ error: "Лимит запусков исчерпан: максимум 5 задач за 10 минут." });
+      }
     }
     next();
   });

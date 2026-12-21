@@ -15,6 +15,13 @@ const maxChars = Number(process.env.MAX_TASK_CHARS || 6000);
 const accessSecret = process.env.APP_ACCESS_TOKEN || "";
 const loginAttempts = new Map();
 const requestWindows = new Map();
+const saveQueues = new Map();
+function persistJob(job) {
+  const previous = saveQueues.get(job.id) || Promise.resolve();
+  const next = previous.catch(() => {}).then(() => saveJob(job));
+  saveQueues.set(job.id, next);
+  return next;
+}
 app.use(express.json({ limit: "30kb" }));
 app.use(express.static(path.join(here, "..", "public")));
 
@@ -106,13 +113,13 @@ app.post("/api/run", async (req, res) => {
   const id = randomUUID();
   const job = { id, task, rounds, status: "running", events: [], createdAt: new Date().toISOString() };
   jobs.set(id, job);
-  try { await saveJob(job); } catch (error) { jobs.delete(id); return res.status(503).json({ error: "Не удалось сохранить задачу: " + error.message }); }
+  try { await persistJob(job); } catch (error) { jobs.delete(id); return res.status(503).json({ error: "Не удалось сохранить задачу: " + error.message }); }
   runTriada({ task, rounds, onEvent: event => {
     job.events.push({ ...event, at: new Date().toISOString() });
-    saveJob(job).catch(error => console.error("History event save failed:", error.message));
+    persistJob(job).catch(error => console.error("History event save failed:", error.message));
   } })
-    .then(async result => { job.status = "completed"; job.result = result; await saveJob(job); })
-    .catch(async error => { job.status = "failed"; job.error = error.message; await saveJob(job).catch(saveError => console.error("History final save failed:", saveError.message)); });
+    .then(async result => { job.status = "completed"; job.result = result; await persistJob(job); })
+    .catch(async error => { job.status = "failed"; job.error = error.message; await persistJob(job).catch(saveError => console.error("History final save failed:", saveError.message)); });
   res.status(202).json({ jobId: id });
 });
 app.get("/api/jobs/:id", async (req, res) => {

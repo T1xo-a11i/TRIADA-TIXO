@@ -13,7 +13,7 @@ export async function askProvider(id, messages, temperature = 0.4) {
   if (!p) throw new Error("Unknown provider: " + id);
   const key = process.env[p.key];
   if (!key) throw new Error(p.label + ": не задан ключ " + p.key);
-  const base = (process.env[p.base] || p.defaultBase).replace(/\\/$/, "");
+  const base = (process.env[p.base] || p.defaultBase).replace(/\/$/, "");
   const model = process.env[p.model] || p.defaultModel;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 90000);

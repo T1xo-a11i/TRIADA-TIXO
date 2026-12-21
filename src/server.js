@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { runTriada } from "./orchestrator.js";
 import { providerStatus } from "./providers.js";
+import { initDatabase, databaseReady, saveJob, listSavedJobs, getSavedJob } from "./database.js";
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -29,7 +30,7 @@ function requireAuth(req, res, next) {
   if (!accessSecret || accessSecret.length < 32) {
     return res.status(503).json({ error: "Владелец ещё не настроил APP_ACCESS_TOKEN в Render. API временно закрыт." });
   }
-  const supplied = (req.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const supplied = (req.get("authorization") || "").replace(/^Bearer\\s+/i, "");
   if (!supplied || !safeEqual(supplied, makeSessionToken())) {
     return res.status(401).json({ error: "Нужен пароль доступа." });
   }
@@ -45,7 +46,7 @@ function rateLimit(map, key, limit, windowMs) {
   entry.count += 1;
   return entry.count <= limit;
 }
-app.get("/api/health", (_req, res) => res.json({ ok: true, name: "TRIADA TIXO" }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, name: "TRIADA TIXO", persistentHistory: databaseReady() }));
 app.post("/api/auth", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown";
   if (!rateLimit(loginAttempts, ip, 8, 15 * 60 * 1000)) {
@@ -73,7 +74,28 @@ app.use("/api", (req, res, next) => {
   });
 });
 app.get("/api/providers", (_req, res) => res.json({ providers: providerStatus() }));
-app.post("/api/run", (req, res) => {
+app.get("/api/history", async (_req, res) => {
+  try {
+    const saved = await listSavedJobs(40);
+    const live = [...jobs.values()].map(({ id, task, rounds, status, createdAt }) => ({ id, task, rounds, status, createdAt }));
+    const byId = new Map([...saved, ...live].map(item => [item.id, item]));
+    res.json({ persistent: databaseReady(), jobs: [...byId.values()].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0,40) });
+  } catch (error) {
+    res.status(503).json({ error: "Не удалось загрузить историю: " + error.message });
+  }
+});
+app.get("/api/history/:id", async (req, res) => {
+  const live = jobs.get(req.params.id);
+  if (live) return res.json(live);
+  try {
+    const saved = await getSavedJob(req.params.id);
+    if (!saved) return res.status(404).json({ error: "Запись не найдена." });
+    res.json(saved);
+  } catch (error) {
+    res.status(503).json({ error: "Не удалось открыть запись: " + error.message });
+  }
+});
+app.post("/api/run", async (req, res) => {
   const task = typeof req.body?.task === "string" ? req.body.task.trim() : "";
   const wanted = Number(req.body?.rounds || process.env.DEFAULT_ROUNDS || 2);
   const rounds = Math.min(3, Math.max(1, Number.isFinite(wanted) ? Math.round(wanted) : 2));
@@ -82,17 +104,27 @@ app.post("/api/run", (req, res) => {
   const active = [...jobs.values()].filter(job => job.status === "running").length;
   if (active >= 2) return res.status(429).json({ error: "Уже выполняются две задачи. Дождись завершения." });
   const id = randomUUID();
-  const job = { id, status: "running", events: [], createdAt: new Date().toISOString() };
+  const job = { id, task, rounds, status: "running", events: [], createdAt: new Date().toISOString() };
   jobs.set(id, job);
-  runTriada({ task, rounds, onEvent: event => job.events.push({ ...event, at: new Date().toISOString() }) })
-    .then(result => { job.status = "completed"; job.result = result; })
-    .catch(error => { job.status = "failed"; job.error = error.message; });
+  try { await saveJob(job); } catch (error) { jobs.delete(id); return res.status(503).json({ error: "Не удалось сохранить задачу: " + error.message }); }
+  runTriada({ task, rounds, onEvent: event => {
+    job.events.push({ ...event, at: new Date().toISOString() });
+    saveJob(job).catch(error => console.error("History event save failed:", error.message));
+  } })
+    .then(async result => { job.status = "completed"; job.result = result; await saveJob(job); })
+    .catch(async error => { job.status = "failed"; job.error = error.message; await saveJob(job).catch(saveError => console.error("History final save failed:", saveError.message)); });
   res.status(202).json({ jobId: id });
 });
-app.get("/api/jobs/:id", (req, res) => {
+app.get("/api/jobs/:id", async (req, res) => {
   const job = jobs.get(req.params.id);
-  if (!job) return res.status(404).json({ error: "Задача не найдена: возможно, сервер перезапускался." });
-  res.json(job);
+  if (job) return res.json(job);
+  try {
+    const saved = await getSavedJob(req.params.id);
+    if (!saved) return res.status(404).json({ error: "Задача не найдена." });
+    res.json(saved);
+  } catch (error) {
+    res.status(503).json({ error: "Не удалось восстановить задачу: " + error.message });
+  }
 });
 setInterval(() => {
   const cutoff = Date.now() - 3600000;
@@ -100,4 +132,7 @@ setInterval(() => {
   for (const [key, value] of loginAttempts) if (Date.now() - value.start > 15 * 60 * 1000) loginAttempts.delete(key);
   for (const [key, value] of requestWindows) if (Date.now() - value.start > 10 * 60 * 1000) requestWindows.delete(key);
 }, 600000).unref();
+
+try { await initDatabase(); }
+catch (error) { console.error("Persistent history database failed to initialize:", error.message); }
 app.listen(port, () => console.log("TRIADA TIXO listening on port " + port));

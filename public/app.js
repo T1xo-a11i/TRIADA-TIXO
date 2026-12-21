@@ -98,4 +98,43 @@ $("again").addEventListener("click", () => {
   $("task").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+async function loadHistory() {
+  const list = $("history-list");
+  try {
+    const data = await request("/api/history");
+    list.replaceChildren();
+    if (!data.jobs.length) {
+      const empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = "Пока нет сохранённых обсуждений. Запусти первую задачу.";
+      list.append(empty);
+    }
+    data.jobs.forEach(item => {
+      const button = document.createElement("button");
+      button.className = "history-item";
+      button.type = "button";
+      const title = document.createElement("span");
+      title.textContent = item.task;
+      const meta = document.createElement("small");
+      meta.textContent = new Date(item.createdAt).toLocaleString("ru-RU") + " · " + (item.status === "completed" ? "завершено" : item.status === "failed" ? "ошибка" : "в процессе");
+      button.append(title, meta);
+      button.addEventListener("click", async () => {
+        try {
+          const job = await request("/api/history/" + item.id);
+          if (!job.result) throw new Error(job.error || "Результат ещё не готов.");
+          showResult(job);
+          $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) { addEvent(error.message); $("progress").classList.remove("hidden"); }
+      });
+      list.append(button);
+    });
+    $("history-note").textContent = data.persistent ? "Постоянная память подключена." : "Внимание: база памяти пока не подключена; история временная.";
+  } catch (error) {
+    list.textContent = error.message;
+  }
+}
+$("refresh-history").addEventListener("click", loadHistory);
 loadProviders();
+loadHistory();
+

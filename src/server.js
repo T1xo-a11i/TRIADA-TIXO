@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { runTriada } from "./orchestrator.js";
 import { providerStatus } from "./providers.js";
 
@@ -11,9 +11,65 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const jobs = new Map();
 const port = Number(process.env.PORT || 3000);
 const maxChars = Number(process.env.MAX_TASK_CHARS || 6000);
+const accessSecret = process.env.APP_ACCESS_TOKEN || "";
+const loginAttempts = new Map();
+const requestWindows = new Map();
 app.use(express.json({ limit: "30kb" }));
 app.use(express.static(path.join(here, "..", "public")));
+
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+function makeSessionToken() {
+  return createHmac("sha256", accessSecret).update("triada-session-v1").digest("hex");
+}
+function requireAuth(req, res, next) {
+  if (!accessSecret || accessSecret.length < 32) {
+    return res.status(503).json({ error: "Владелец ещё не настроил APP_ACCESS_TOKEN в Render. API временно закрыт." });
+  }
+  const supplied = (req.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!supplied || !safeEqual(supplied, makeSessionToken())) {
+    return res.status(401).json({ error: "Нужен пароль доступа." });
+  }
+  next();
+}
+function rateLimit(map, key, limit, windowMs) {
+  const now = Date.now();
+  const entry = map.get(key);
+  if (!entry || now - entry.start >= windowMs) {
+    map.set(key, { start: now, count: 1 });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= limit;
+}
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "TRIADA TIXO" }));
+app.post("/api/auth", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  if (!rateLimit(loginAttempts, ip, 8, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: "Слишком много попыток. Подожди 15 минут." });
+  }
+  if (!accessSecret || accessSecret.length < 32) {
+    return res.status(503).json({ error: "Владелец ещё не настроил APP_ACCESS_TOKEN в Render." });
+  }
+  if (!safeEqual(req.body?.password || "", accessSecret)) {
+    return res.status(401).json({ error: "Неверный пароль доступа." });
+  }
+  loginAttempts.delete(ip);
+  res.json({ token: makeSessionToken() });
+});
+app.use("/api", (req, res, next) => {
+  if (req.path === "/health" || req.path === "/auth") return next();
+  requireAuth(req, res, () => {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    if (!rateLimit(requestWindows, ip, 30, 10 * 60 * 1000)) {
+      return res.status(429).json({ error: "Лимит запросов исчерпан. Попробуй позже." });
+    }
+    next();
+  });
+});
 app.get("/api/providers", (_req, res) => res.json({ providers: providerStatus() }));
 app.post("/api/run", (req, res) => {
   const task = typeof req.body?.task === "string" ? req.body.task.trim() : "";
@@ -21,10 +77,14 @@ app.post("/api/run", (req, res) => {
   const rounds = Math.min(3, Math.max(1, Number.isFinite(wanted) ? Math.round(wanted) : 2));
   if (!task) return res.status(400).json({ error: "Напиши задачу для Триады." });
   if (task.length > maxChars) return res.status(400).json({ error: "Максимум " + maxChars + " символов." });
+  const active = [...jobs.values()].filter(job => job.status === "running").length;
+  if (active >= 2) return res.status(429).json({ error: "Уже выполняются две задачи. Дождись завершения." });
   const id = randomUUID();
   const job = { id, status: "running", events: [], createdAt: new Date().toISOString() };
   jobs.set(id, job);
-  runTriada({ task, rounds, onEvent: event => job.events.push({ ...event, at: new Date().toISOString() }) }).then(result => { job.status = "completed"; job.result = result; }).catch(error => { job.status = "failed"; job.error = error.message; });
+  runTriada({ task, rounds, onEvent: event => job.events.push({ ...event, at: new Date().toISOString() }) })
+    .then(result => { job.status = "completed"; job.result = result; })
+    .catch(error => { job.status = "failed"; job.error = error.message; });
   res.status(202).json({ jobId: id });
 });
 app.get("/api/jobs/:id", (req, res) => {
@@ -32,5 +92,10 @@ app.get("/api/jobs/:id", (req, res) => {
   if (!job) return res.status(404).json({ error: "Задача не найдена: возможно, сервер перезапускался." });
   res.json(job);
 });
-setInterval(() => { const cutoff = Date.now() - 3600000; for (const [id, job] of jobs) if (Date.parse(job.createdAt) < cutoff) jobs.delete(id); }, 600000).unref();
+setInterval(() => {
+  const cutoff = Date.now() - 3600000;
+  for (const [id, job] of jobs) if (Date.parse(job.createdAt) < cutoff) jobs.delete(id);
+  for (const [key, value] of loginAttempts) if (Date.now() - value.start > 15 * 60 * 1000) loginAttempts.delete(key);
+  for (const [key, value] of requestWindows) if (Date.now() - value.start > 10 * 60 * 1000) requestWindows.delete(key);
+}, 600000).unref();
 app.listen(port, () => console.log("TRIADA TIXO listening on port " + port));

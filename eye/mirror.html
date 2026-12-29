@@ -5,4 +5,58 @@
 </style></head><body><main class="app"><header class="top"><span>ЦИФРОВОЕ ОТРАЖЕНИЕ</span><span>№ 001</span></header><section class="hero"><div class="face">😶</div><div class="title">ЗЕРКАЛО</div><p class="sub">Не помощник. Не улучшенная версия.<br>Отдельный цифровой собеседник, собранный по манере одного человека.</p><div class="status" id="status">СЕАНС ОТКРЫТ · МОЖЕШЬ НАЧАТЬ</div></section><section class="chat" id="chat" aria-live="polite"><div class="msg them"><small>ЗЕРКАЛО</small>Ну. Чего хотел?</div></section><form class="form" id="form"><input id="input" maxlength="1400" autocomplete="off" placeholder="Напиши мне…" aria-label="Сообщение"><button id="send" type="submit">ОТПРАВИТЬ</button></form><footer class="foot">ЭТО ЦИФРОВОЙ ДВОЙНИК, А НЕ НАСТОЯЩИЙ ЧЕЛОВЕК. НЕ ПИШИ СЮДА ПАРОЛИ И ЛИЧНЫЕ ДАННЫЕ.</footer></main>
 <script>
 (()=>{const chat=document.getElementById('chat'),form=document.getElementById('form'),input=document.getElementById('input'),send=document.getElementById('send'),status=document.getElementById('status');const history=[];function add(who,text){const el=document.createElement('div');el.className='msg '+(who==='ТЫ'?'me':'them');const tag=document.createElement('small');tag.textContent=who;el.append(tag,document.createTextNode(text));chat.append(el);chat.scrollTop=chat.scrollHeight}form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;input.value='';add('ТЫ',text);history.push({role:'user',content:text});send.disabled=true;status.textContent='ДУМАЮ…';try{const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'mirror',text,history:history.slice(-12),pollinationsToken:sessionStorage.getItem('tixoPollinationsToken')||''}),signal:AbortSignal.timeout(45000)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Сейчас не получается ответить.');const reply=String(data.reply||'').trim();if(!reply)throw new Error('Пустой ответ.');history.push({role:'assistant',content:reply});if(history.length>14)history.splice(0,history.length-14);add('ЗЕРКАЛО',reply);status.textContent='СЕАНС ПРОДОЛЖАЕТСЯ'}catch(err){add('СИСТЕМА',err.message||'Связь потеряна.');status.textContent='СВЯЗЬ ПРЕРВАНА'}finally{send.disabled=false;input.focus()}})})();
-</script></body></html>
+</script>
+<style>
+#brainConnect{position:fixed;right:14px;bottom:78px;z-index:20;border:1px solid #777;background:#090909;color:#eee;padding:10px 13px;border-radius:22px;font:10px monospace;letter-spacing:1px}
+#brainPanel{position:fixed;inset:auto 12px 132px 12px;z-index:21;max-width:430px;margin:auto;background:#080808;border:1px solid #777;color:#eee;padding:18px;border-radius:10px;font:12px/1.6 monospace;box-shadow:0 12px 45px #000;display:none}
+#brainPanel.open{display:block}#brainPanel a{color:#fff;text-decoration:underline}#brainPanel button{background:#eee;color:#080808;border:0;padding:9px 12px;margin:8px 8px 0 0;font:11px monospace}#brainCode{font-size:21px;letter-spacing:3px;margin:12px 0}#brainHint{color:#aaa;font-size:10px}
+</style>
+<button id="brainConnect" type="button">ПОДКЛЮЧИТЬ МОЗГ</button>
+<section id="brainPanel" aria-live="polite">
+<b>СВЯЗЬ С МОЗГОМ</b>
+<p id="brainStatus">Безопасное подключение. Ключи вручную вводить не придётся.</p>
+<div id="brainCode"></div><p id="brainHint"></p>
+<a id="brainLink" target="_blank" rel="noopener noreferrer" style="display:none">ОТКРЫТЬ СТРАНИЦУ ПОДТВЕРЖДЕНИЯ</a>
+<div><button id="brainClose" type="button">ЗАКРЫТЬ</button><button id="brainReset" type="button" style="display:none">ОТКЛЮЧИТЬ</button></div>
+</section>
+<script>
+(()=> {
+ const button=document.getElementById('brainConnect'),panel=document.getElementById('brainPanel');
+ const status=document.getElementById('brainStatus'),code=document.getElementById('brainCode'),hint=document.getElementById('brainHint'),link=document.getElementById('brainLink');
+ const close=document.getElementById('brainClose'),reset=document.getElementById('brainReset');let polling=false;
+ function refresh(){const connected=!!sessionStorage.getItem('tixoPollinationsToken');button.textContent=connected?'МОЗГ ПОДКЛЮЧЁН':'ПОДКЛЮЧИТЬ МОЗГ';reset.style.display=connected?'inline-block':'none';}
+ refresh();close.onclick=()=>panel.classList.remove('open');
+ reset.onclick=()=>{sessionStorage.removeItem('tixoPollinationsToken');status.textContent='Подключение отключено в этой вкладке.';code.textContent='';hint.textContent='';link.style.display='none';refresh();};
+ button.onclick=async()=>{
+  panel.classList.add('open');
+  if(sessionStorage.getItem('tixoPollinationsToken')){status.textContent='Мозг уже подключён в этой вкладке. Используются только бесплатные текстовые модели, если они доступны.';return;}
+  if(polling)return;
+  polling=true;button.disabled=true;status.textContent='Создаю запрос на подключение…';code.textContent='';hint.textContent='';link.style.display='none';
+  try{
+   const r=await fetch('https://triada-tixo.onrender.com/api/pollinations/device/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать подключение');
+   status.textContent='Открой страницу подтверждения. Войди через GitHub, если попросит, и внимательно проверь условия перед согласием.';
+   code.textContent=d.userCode||'';
+   hint.textContent='Лимит ключа — до $0.25, срок — 7 дней. Запросы отправляются только бесплатным текстовым моделям; если бесплатный баланс недоступен, ответы не заработают. Код действует около '+Math.ceil(d.expiresIn/60)+' минут.';
+   link.href=d.verificationUri;link.style.display='inline-block';
+   const started=Date.now();let delay=Math.max(5000,(d.interval||5)*1000);
+   while(Date.now()-started<Math.min(1800000,(d.expiresIn||1800)*1000)){
+    await new Promise(resolve=>setTimeout(resolve,delay));
+    const p=await fetch('https://triada-tixo.onrender.com/api/pollinations/device/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:d.sessionId})});
+    const result=await p.json();if(!p.ok)throw new Error(result.error||'Подключение не завершено');
+    if(result.authorized&&result.accessToken){
+     sessionStorage.setItem('tixoPollinationsToken',result.accessToken);
+     status.textContent='МОЗГ ПОДКЛЮЧЁН. Напиши сообщение — проверим ответ.';
+     code.textContent='ГОТОВО';hint.textContent='Ключ хранится только в памяти этой вкладки и не записывается в сайт или репозиторий.';
+     link.style.display='none';refresh();return;
+    }
+    delay=Math.max(5000,(result.interval||d.interval||5)*1000);
+   }
+   throw new Error('Время подтверждения истекло. Попробуй подключить ещё раз.');
+  }catch(e){status.textContent=e.message||'Ошибка подключения';}
+  finally{polling=false;button.disabled=false;refresh();}
+ };
+})();
+</script>
+
+</body></html>

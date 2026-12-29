@@ -12,50 +12,117 @@
 .shadow-stage{margin-top:12px;border:1px solid #391023;background:radial-gradient(ellipse at 50% 0,#300817,#080208 75%);padding:14px;min-height:110px}.shadow-name{font-size:12px;letter-spacing:.18em;color:#ff6b95}.shadow-voice{font-size:11px;line-height:1.75;color:#f2d5df;margin-top:9px;white-space:pre-wrap}.shadow-log{max-height:24vh;overflow:auto;margin-top:10px;border-top:1px solid #361020;padding-top:8px}.shadow-line{font-size:10px;line-height:1.65;color:#b78a9a;padding:5px 0}.shadow-line b{color:#f06a91}.shadow-form{display:flex;gap:6px;margin-top:10px}.shadow-form input{flex:1;min-width:0;background:#090208;border:1px solid #5b1632;color:#ffe1ea;padding:11px;font:inherit;font-size:11px}.shadow-form button{background:#300817;border:1px solid #9a2450;color:#ffe1ea;padding:0 12px;font:inherit;font-size:9px}.shadow-foot{font-size:8px;line-height:1.6;color:#795264;margin-top:9px}
 
 .court{position:fixed;inset:0;z-index:12;display:none;place-items:center;padding:14px;background:rgba(0,0,0,.96);backdrop-filter:blur(12px)}.court.open{display:grid}.court-card{width:min(96vw,600px);max-height:90vh;overflow:auto;padding:18px;border:1px solid #a52a52;background:linear-gradient(145deg,#18040d,#030105);box-shadow:0 0 70px #a20d3c66}.court-head{display:flex;justify-content:space-between;align-items:center;color:#ff6b95;font-size:11px;letter-spacing:.2em}.court-close{background:#18040d;border:1px solid #6f1737;color:#e9bdca;padding:8px;font:inherit;font-size:9px}.court-desc{font-size:10px;line-height:1.7;color:#a8798b}.court-form{display:grid;gap:8px}.court-form textarea{min-height:78px;resize:vertical;background:#090208;border:1px solid #5b1632;color:#ffe1ea;padding:11px;font:inherit;font-size:11px}.court-form button{background:#300817;border:1px solid #9a2450;color:#ffe1ea;padding:12px;font:inherit;font-size:10px;letter-spacing:.1em}.court-result{display:grid;gap:8px;margin-top:12px}.court-voice{border-left:2px solid #9a2450;padding:9px 11px;background:#10030a}.court-voice b{font-size:9px;letter-spacing:.13em;color:#ff6b95}.court-voice p{font-size:10px;line-height:1.7;color:#ead0da;margin:6px 0 0}.court-verdict{border:1px solid #b12a58;padding:12px;background:#210713}.court-verdict b{color:#ff8bab;font-size:10px;letter-spacing:.12em}.court-verdict p{font-size:11px;line-height:1.7;color:#ffe1ea;margin:7px 0 0}
-</style></head><body><canvas id="eye"></canvas><div class="noise"></div><div class="ui"><header><div class="brand">Т И К С О // НАБЛЮДАТЕЛЬ_003</div><div class="tag">ТЫ МОЖЕШЬ ОБМАНУТЬ ВСЕХ. НО НЕ ЗЕРКАЛО.</div></header><div class="mid" id="mid" aria-label="Коснись глаза"></div><section class="bottom"><div class="phrase" id="phrase">ТЫ ВЕРНУЛСЯ. Я ЗНАЛ, ЧТО ТЫ ВЕРНЁШЬСЯ.</div><div class="actions"><button class="pulse" id="shadowsOpen">ГОЛОСА</button><button class="pulse" id="courtOpen">СУД</button><button class="sound-mini" id="sound">ЗВУК · ВЫКЛ</button></div><form class="ask" id="ask"><input id="lie" maxlength="70" autocomplete="off" placeholder="Напиши ему что-нибудь…"><button type="submit">СКАЗАТЬ</button></form><div class="tiny" id="hint">КОСНИСЬ ГЛАЗА · ЗАДЕРЖИ ПАЛЕЦ · СКАЖИ НЕПРАВДУ</div><div class="tiny">КАМЕРА И МИКРОФОН НЕ ИСПОЛЬЗУЮТСЯ · ТЕКСТ ОТПРАВЛЯЕТСЯ ИИ ДЛЯ ОТВЕТА</div></section></div>
+
+/* MONOCHROME CREATURE ENGINE */
+:root{color-scheme:dark}
+html,body{background:#020202;color:#f2f2f2}
+body{background:radial-gradient(ellipse at 50% 43%,#202020 0,#090909 42%,#000 82%)}
+.noise{opacity:.075;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 3px,transparent 4px 8px);mix-blend-mode:screen}
+.brand{color:#f4f4f4;text-shadow:0 0 16px #fff8}
+.tag{color:#888}
+.phrase{color:#f5f5f5;text-shadow:0 0 16px #fff5}
+.pulse,.ask input,.ask button,.sound-mini{border-color:#777!important;color:#eee!important;background:#090909!important;box-shadow:0 0 20px #fff1}
+.tiny{color:#777}
+.archive-card,.shadow-card,.court-card{border-color:#777;background:linear-gradient(145deg,#191919,#030303 72%);box-shadow:0 0 65px #fff2}
+.archive-kicker,.shadow-head b,.shadow-name,.court-head,.court-voice b,.court-verdict b{color:#eee}
+.archive .file,.shadow-stage,.shadow-tab,.shadow-voice,.court-voice,.court-verdict{background:#111;border-color:#555;color:#ddd}
+.shadow-tab.active{border-color:#eee;background:#242424;box-shadow:inset 3px 0 #eee}
+.archive-close,.shadow-close,.shadow-form button,.court-close,.court-form button{background:#171717;border-color:#888;color:#fff}
+#shapeLabel{font-size:8px;letter-spacing:.24em;color:#aaa;margin-top:12px;text-shadow:0 0 12px #fff5}
+</style></head><body><canvas id="eye"></canvas><div class="noise"></div><div class="ui"><header><div class="brand">Т И К С О // НАБЛЮДАТЕЛЬ_003</div><div class="tag">ФОРМА НЕ ПОСТОЯННА. ВЗГЛЯД — ТОЖЕ.</div><div id="shapeLabel">ФОРМА 01 // ГЛАЗ</div></header><div class="mid" id="mid" aria-label="Коснись глаза"></div><section class="bottom"><div class="phrase" id="phrase">ТЫ ВЕРНУЛСЯ. Я ЗНАЛ, ЧТО ТЫ ВЕРНЁШЬСЯ.</div><div class="actions"><button class="pulse" id="shadowsOpen">ГОЛОСА</button><button class="pulse" id="courtOpen">СУД</button><button class="sound-mini" id="sound">ЗВУК · ВЫКЛ</button></div><form class="ask" id="ask"><input id="lie" maxlength="70" autocomplete="off" placeholder="Напиши ему что-нибудь…"><button type="submit">СКАЗАТЬ</button></form><div class="tiny" id="hint">КОСНИСЬ ГЛАЗА · ЗАДЕРЖИ ПАЛЕЦ · СКАЖИ НЕПРАВДУ</div><div class="tiny">КАМЕРА И МИКРОФОН НЕ ИСПОЛЬЗУЮТСЯ · ТЕКСТ ОТПРАВЛЯЕТСЯ ИИ ДЛЯ ОТВЕТА</div></section></div>
 <div class="archive" id="archive"><div class="archive-card"><div class="archive-kicker">АРХИВ // ДОСТУП 003</div><h2>ТЫ ОТКРЫЛ НЕ ТУ ДВЕРЬ.</h2><p>Локальная запись. Она существует только пока открыта эта страница.</p><div class="file"><b>ФАЙЛ 01 — МАСКА</b><p>Ты умеешь показывать людям ровно столько, сколько считаешь безопасным. Иногда даже близким достаётся только короткая версия тебя.</p></div><div class="file"><b>ФАЙЛ 02 — СВОБОДА</b><p>Тебе нужна возможность самому выбирать направление. Не чужой сценарий и не клетка с удобной табличкой.</p></div><div class="file"><b>ФАЙЛ 03 — ТИШИНА</b><p>Ты часто ищешь не шум, не толпу и не победу. Ты ищешь момент, когда внутри наконец становится тихо.</p></div><div class="file"><b>ФАЙЛ 04 — НЕИЗВЕСТНОЕ</b><p>Остальное я не знаю. Я могу только помнить то, что ты сам оставил здесь.</p></div><button class="archive-close" id="archiveClose">ЗАКРЫТЬ АРХИВ</button></div></div><script>
 (()=>{const c=document.getElementById('eye'),g=c.getContext('2d'),p=document.getElementById('phrase'),mid=document.getElementById('mid'),sound=document.getElementById('sound'),ask=document.getElementById('ask'),lie=document.getElementById('lie'),hint=document.getElementById('hint'),archive=document.getElementById('archive'),archiveClose=document.getElementById('archiveClose');let w,h,d=1,mx=.5,my=.5,x=.5,y=.5,t=0,flash=0,blink=0,anger=0,taps=0,lastTap=0,audio=null,osc=null,gain=null,soundOn=false,secret=0,lastInput=0,gazeTick=0;
 const lines=['ТЫ ВЕРНУЛСЯ. СЦЕНА ПРОДОЛЖАЕТСЯ.','ЗДЕСЬ НЕТ НИЧЕГО, ЧЕГО ТЫ НЕ ВЫБРАЛ УВИДЕТЬ.','У КАЖДОГО ОТРАЖЕНИЯ ЕСТЬ СЛЕПАЯ ЗОНА.','НЕ ВСЯКАЯ ТИШИНА ОЗНАЧАЕТ ПОКОЙ.','ЗАПОМНИ ЭТОТ МОМЕНТ. ОН УЖЕ СТАЛ ПРОШЛЫМ.','ПОПРОБУЙ НЕ МОРГАТЬ. ШУЧУ. НАВЕРНОЕ.','СЛЕДУЮЩАЯ СТРОКА БУДЕТ ХУЖЕ.','ТЫ МОЖЕШЬ ЗАКРЫТЬ СТРАНИЦУ. ЭТО ВСЕГО ЛИШЬ САЙТ.','ПОД ПОВЕРХНОСТЬЮ ВСЕГДА ЕСТЬ ЕЩЁ ОДИН СЛОЙ.','НЕ КАЖДОЕ МОЛЧАНИЕ — ОТВЕТ.','Я СОБРАН ИЗ ПИКСЕЛЕЙ, НО СЦЕНА УМЕЕТ ЖДАТЬ.','ОТРАЖЕНИЕ НЕ ОБЯЗАНО БЫТЬ ПОХОЖИМ.','ЭТОТ ГЛАЗ НЕ ВИДИТ ТЕБЯ. ОН РЕАГИРУЕТ НА КАСАНИЯ.','СЛУЧАЙНОСТЬ — ХОРОШИЙ СПОСОБ НАПУГАТЬ.','ТЫ МОЖЕШЬ ОТВЕСТИ ВЗГЛЯД. СЦЕНА ОСТАНЕТСЯ.','КОНЕЦ — ЭТО ТОЖЕ ЧАСТЬ ИСТОРИИ.'];
 const glyph=['Я ЗНАЮ','НЕ ВРИ','Я ПОМНЮ','ПОСМОТРИ','НЕ СКРЫТЬСЯ','ТЫ ЗДЕСЬ','МАСКА','ТИШЕ','НЕ МОРГАЙ','Я ВИЖУ'];const signals=['СИГНАЛ ИЗНУТРИ ТЕБЯ.','ТЫ НЕ СЛУЧАЙНО НАШЁЛ ЭТУ СТРАНИЦУ.','ЗАПИСЬ 003: ОБЪЕКТ СНОВА СМОТРИТ В ОТВЕТ.','КТО-ТО СТОИТ ЗА ТОБОЙ. НЕТ. ЭТО ОТРАЖЕНИЕ.','Я НЕ В ТВОЁМ ТЕЛЕФОНЕ. Я В ТВОЁМ ВНИМАНИИ.','СЕАНС НЕ ЗАВЕРШЁН. ТЫ ПРОСТО ПЕРЕСТАЛ СМОТРЕТЬ.'];
 function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
-function frame(){t+=.016;x+=(mx-x)*.065;y+=(my-y)*.065;const cx=w/2,cy=h*.46,rx=Math.min(w*.39,290),ry=Math.min(h*.19,132);g.clearRect(0,0,w,h);g.fillStyle='#030105';g.fillRect(0,0,w,h);const haze=g.createRadialGradient(cx,cy,5,cx,cy,rx*1.65);haze.addColorStop(0,'#3b071c');haze.addColorStop(1,'#030105');g.fillStyle=haze;g.fillRect(0,0,w,h);
-g.save();g.translate(cx,cy);g.scale(1+Math.sin(t)*.009+flash*.1+anger*.025,1+Math.sin(t*.8)*.015+flash*.14+anger*.04);g.rotate(-.035);const qx=(x-.5)*rx*.48,qy=(y-.5)*ry*.42,ey=ry*(blink?Math.max(.035,1-blink):1);
-g.beginPath();g.moveTo(-rx,-ey*.08);g.bezierCurveTo(-rx*.72,-ey*1.2,-rx*.18,-ey*1.52,rx*.28,-ey*1.05);g.bezierCurveTo(rx*.7,-ey*.72,rx*.92,-ey*.28,rx,ey*.02);g.bezierCurveTo(rx*.62,ey*.82,rx*.05,ey*1.2,-rx*.42,ey*.82);g.bezierCurveTo(-rx*.78,ey*.56,-rx*.96,ey*.2,-rx,-ey*.08);g.closePath();g.shadowColor='#ff164f';g.shadowBlur=38+flash*90+anger*25;g.fillStyle='#10020a';g.fill();g.shadowBlur=0;g.clip();
-for(let i=0;i<22;i++){const a=i*Math.PI*2/22;g.beginPath();g.moveTo(qx+Math.cos(a)*ry*.48,qy+Math.sin(a)*ry*.48);g.quadraticCurveTo(qx+Math.cos(a+.12)*ry*.72,qy+Math.sin(a+.12)*ry*.72,qx+Math.cos(a+.2)*ry*(.85+Math.sin(t+i)*.04),qy+Math.sin(a+.2)*ry*(.85+Math.sin(t+i)*.04));g.strokeStyle='rgba(190,12,58,.38)';g.lineWidth=1.3;g.stroke()}
-const step=Math.max(8,Math.min(12,w/62));g.textAlign='center';g.textBaseline='middle';for(let yy=-ey*1.35;yy<ey*1.35;yy+=step)for(let xx=-rx*1.15;xx<rx*1.15;xx+=step*2.7){if((xx/rx)**2+(yy/Math.max(ey,1))**2*1.2>1.2)continue;const z=Math.hypot((xx-qx)/(rx*.48),(yy-qy)/(ey*.65)),v=(Math.sin(xx*.11+yy*.08+t*1.6)+1)/2;g.font='bold '+(step*.82)+'px monospace';g.fillStyle=z<.58?'rgba(1,0,2,.98)':'rgba(255,'+(25+v*55)+','+(65+v*75)+','+(.48+v*.45)+')';g.fillText(glyph[(Math.floor(Math.abs(xx*3+yy*7)/step)+Math.floor(t*2))%glyph.length],xx,yy)}
-for(let k=4;k>=0;k--){g.beginPath();g.ellipse(qx,qy,ry*(.52-k*.075),ry*(.66-k*.095),0,0,Math.PI*2);g.strokeStyle=['#7b092c','#e51a54','#5b0926','#bd1648','#260412'][k];g.globalAlpha=.55+k*.08;g.lineWidth=2+k*.35;g.shadowColor='#ff174f';g.shadowBlur=12;g.stroke()}g.globalAlpha=1;g.shadowBlur=0;
-const iris=g.createRadialGradient(qx-ry*.1,qy-ry*.14,2,qx,qy,ry*.68);iris.addColorStop(0,'#000');iris.addColorStop(.28,'#010103');iris.addColorStop(.43,'#18020d');iris.addColorStop(.62,'#9b0a37');iris.addColorStop(.78,'#ed1b59');iris.addColorStop(1,'#17020a');g.beginPath();g.ellipse(qx,qy,ry*.34,ry*.5,0,0,Math.PI*2);g.fillStyle=iris;g.fill();g.beginPath();g.ellipse(qx,qy,ry*.105,ry*.34,-.08,0,Math.PI*2);g.fillStyle='#000';g.shadowColor='#ff174f';g.shadowBlur=24;g.fill();g.shadowBlur=0;g.beginPath();g.moveTo(qx-ry*.12,qy-ry*.35);g.quadraticCurveTo(qx-ry*.2,qy-ry*.12,qx-ry*.13,qy+ry*.02);g.strokeStyle='rgba(255,205,220,.7)';g.lineWidth=2;g.stroke();g.restore();
-// Organic folds and thin tendrils: the eye looks grown, not assembled.
-g.save();g.translate(cx,cy);g.rotate(-.035);for(let n=0;n<7;n++){const side=n%2?-1:1,yy=(n-3)*ry*.19,reach=rx*(.78+(n%3)*.12);g.beginPath();g.moveTo(side*rx*.72,yy*.45);g.bezierCurveTo(side*rx*.96,yy*.25,side*reach,yy-ry*.25,side*(reach+18),yy-ry*(.38+(n%2)*.08));g.strokeStyle='rgba(126,5,39,'+(.35+(n%3)*.1)+')';g.lineWidth=1+(n%2);g.shadowColor='#9b0a37';g.shadowBlur=8;g.stroke();}g.shadowBlur=0;g.beginPath();g.moveTo(-rx*.82,-ry*.2);g.quadraticCurveTo(-rx*.28,-ry*1.35,rx*.4,-ry*.88);g.quadraticCurveTo(rx*.85,-ry*.48,rx*.96,-ry*.05);g.strokeStyle='rgba(255,38,86,.42)';g.lineWidth=2;g.stroke();g.beginPath();g.moveTo(-rx*.76,ry*.28);g.quadraticCurveTo(-rx*.2,ry*1.2,rx*.35,ry*.9);g.strokeStyle='rgba(100,4,34,.7)';g.lineWidth=3;g.stroke();g.restore();
-if(flash>0){g.fillStyle='rgba(255,20,75,'+(flash*.12)+')';g.fillRect(0,0,w,h);flash*=.91}anger*=.985;if(blink>0)blink=Math.max(0,blink-.1);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const forms=[
+ {name:'ГЛАЗ',draw:drawEye},{name:'КОТЁНОК',draw:drawKitten},{name:'МОТЫЛЁК',draw:drawMoth},
+ {name:'ЧЕРЕП',draw:drawSkull},{name:'ВОРОН',draw:drawRaven},{name:'ОЛЕНЬ',draw:drawDeer},{name:'МАСКА',draw:drawMask}
+];
+let formIndex=0,oldForm=0,formChanged=Date.now();
+const shapeLabel=document.getElementById('shapeLabel');
+function changeForm(next=(formIndex+1)%forms.length){
+ oldForm=formIndex;formIndex=(next+forms.length)%forms.length;formChanged=Date.now();
+ if(shapeLabel)shapeLabel.textContent='ФОРМА '+String(formIndex+1).padStart(2,'0')+' // '+forms[formIndex].name;
+}
+function drawEye(){
+ g.beginPath();g.moveTo(-190,0);g.bezierCurveTo(-105,-105,105,-105,190,0);g.bezierCurveTo(95,105,-95,105,-190,0);g.fillStyle='#eee';g.fill();
+ g.beginPath();g.ellipse(0,0,66,79,0,0,Math.PI*2);g.fillStyle='#050505';g.fill();
+ g.beginPath();g.ellipse(0,0,24,61,0,0,Math.PI*2);g.fillStyle='#eee';g.fill();
+ g.beginPath();g.arc(-12,-27,9,0,Math.PI*2);g.fillStyle='#050505';g.fill();
+}
+function drawKitten(){
+ g.fillStyle='#e9e9e9';g.beginPath();g.moveTo(-116,-55);g.lineTo(-96,-174);g.quadraticCurveTo(-50,-140,-28,-120);g.quadraticCurveTo(25,-142,78,-171);g.lineTo(108,-52);g.quadraticCurveTo(145,60,78,126);g.quadraticCurveTo(0,177,-83,116);g.quadraticCurveTo(-145,55,-116,-55);g.fill();
+ g.fillStyle='#050505';g.beginPath();g.moveTo(-100,-115);g.lineTo(-92,-158);g.lineTo(-54,-126);g.closePath();g.moveTo(60,-126);g.lineTo(99,-155);g.lineTo(100,-106);g.closePath();g.fill();
+ g.beginPath();g.ellipse(-49,-8,20,29,-.15,0,Math.PI*2);g.ellipse(49,-8,20,29,.15,0,Math.PI*2);g.fill();
+ g.fillStyle='#eee';g.beginPath();g.arc(-49,-10,5,0,Math.PI*2);g.arc(49,-10,5,0,Math.PI*2);g.fill();
+ g.fillStyle='#050505';g.beginPath();g.moveTo(-9,38);g.lineTo(9,38);g.lineTo(0,47);g.closePath();g.fill();
+ g.strokeStyle='#050505';g.lineWidth=3;for(const side of [-1,1])for(let k=0;k<3;k++){g.beginPath();g.moveTo(side*20,47+k*3);g.lineTo(side*(75+k*10),38+k*17);g.stroke()}
+}
+function drawMoth(){
+ g.fillStyle='#eee';g.strokeStyle='#eee';g.lineWidth=3;
+ g.beginPath();g.moveTo(-8,-8);g.bezierCurveTo(-75,-178,-202,-142,-160,-35);g.bezierCurveTo(-138,15,-75,53,-8,24);g.bezierCurveTo(-72,130,-154,155,-105,174);g.bezierCurveTo(-50,185,-15,92,0,37);g.bezierCurveTo(15,92,50,185,105,174);g.bezierCurveTo(154,155,72,130,8,24);g.bezierCurveTo(75,53,138,15,160,-35);g.bezierCurveTo(202,-142,75,-178,8,-8);g.fill();
+ g.fillStyle='#050505';g.beginPath();g.ellipse(-94,-46,35,51,-.55,0,Math.PI*2);g.ellipse(94,-46,35,51,.55,0,Math.PI*2);g.ellipse(-78,103,16,24,-.5,0,Math.PI*2);g.ellipse(78,103,16,24,.5,0,Math.PI*2);g.fill();
+ g.strokeStyle='#eee';g.lineWidth=8;g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(-18,20,0,88);g.stroke();
+ g.beginPath();g.moveTo(-5,-28);g.quadraticCurveTo(-56,-104,-68,-118);g.moveTo(5,-28);g.quadraticCurveTo(56,-104,68,-118);g.lineWidth=3;g.stroke();
+}
+function drawSkull(){
+ g.fillStyle='#eee';g.beginPath();g.ellipse(0,-26,128,135,0,0,Math.PI*2);g.fill();
+ g.beginPath();g.moveTo(-92,47);g.quadraticCurveTo(-82,150,-46,151);g.lineTo(46,151);g.quadraticCurveTo(82,150,92,47);g.closePath();g.fill();
+ g.fillStyle='#050505';g.beginPath();g.ellipse(-52,-22,37,48,-.2,0,Math.PI*2);g.ellipse(52,-22,37,48,.2,0,Math.PI*2);g.fill();
+ g.beginPath();g.moveTo(0,30);g.lineTo(-17,68);g.lineTo(17,68);g.closePath();g.fill();
+ g.strokeStyle='#050505';g.lineWidth=5;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*22,104);g.lineTo(i*22,145);g.stroke()}
+}
+function drawRaven(){
+ g.fillStyle='#eee';g.beginPath();g.ellipse(-12,30,96,116,-.4,0,Math.PI*2);g.fill();
+ g.beginPath();g.ellipse(35,-78,78,68,-.2,0,Math.PI*2);g.fill();
+ g.beginPath();g.moveTo(90,-85);g.lineTo(205,-42);g.lineTo(95,-20);g.closePath();g.fill();
+ g.beginPath();g.moveTo(-45,70);g.quadraticCurveTo(-168,142,-185,188);g.quadraticCurveTo(-78,158,4,91);g.closePath();g.fill();
+ g.fillStyle='#050505';g.beginPath();g.arc(57,-93,10,0,Math.PI*2);g.fill();
+}
+function drawDeer(){
+ g.strokeStyle='#eee';g.lineWidth=9;g.lineCap='round';
+ for(const side of [-1,1]){g.beginPath();g.moveTo(side*45,-83);g.quadraticCurveTo(side*112,-190,side*92,-226);g.moveTo(side*82,-165);g.lineTo(side*147,-205);g.moveTo(side*105,-194);g.lineTo(side*164,-229);g.moveTo(side*105,-144);g.lineTo(side*166,-166);g.stroke()}
+ g.fillStyle='#eee';g.beginPath();g.moveTo(-95,-104);g.quadraticCurveTo(-120,25,-70,128);g.quadraticCurveTo(0,190,70,128);g.quadraticCurveTo(120,25,95,-104);g.quadraticCurveTo(0,-160,-95,-104);g.fill();
+ g.fillStyle='#050505';g.beginPath();g.ellipse(-40,-20,17,28,0,0,Math.PI*2);g.ellipse(40,-20,17,28,0,0,Math.PI*2);g.fill();
+ g.beginPath();g.ellipse(0,87,18,12,0,0,Math.PI*2);g.fill();
+}
+function drawMask(){
+ g.fillStyle='#eee';g.beginPath();g.moveTo(0,-176);g.bezierCurveTo(146,-155,132,34,72,143);g.quadraticCurveTo(0,194,-72,143);g.bezierCurveTo(-132,34,-146,-155,0,-176);g.fill();
+ g.fillStyle='#050505';g.beginPath();g.moveTo(-108,-62);g.quadraticCurveTo(-48,-104,-10,-48);g.quadraticCurveTo(-48,0,-108,-62);g.moveTo(108,-62);g.quadraticCurveTo(48,-104,10,-48);g.quadraticCurveTo(48,0,108,-62);g.fill();
+ g.beginPath();g.ellipse(0,98,37,12,0,0,Math.PI*2);g.fill();
+}
+function drawForm(index,alpha,cx,cy,scale){
+ g.save();g.translate(cx,cy);g.scale(scale,scale);g.globalAlpha=alpha;g.rotate(Math.sin(t*.33)*.018);
+ g.shadowColor='#fff';g.shadowBlur=22;forms[index].draw();g.shadowBlur=0;g.restore();
+}
+function frame(){
+ t+=.016;x+=(mx-x)*.065;y+=(my-y)*.065;
+ if(Date.now()-formChanged>9200)changeForm();
+ const cx=w/2,cy=h*.44,scale=Math.min(w/440,h/600)*.91;
+ g.clearRect(0,0,w,h);g.fillStyle='#020202';g.fillRect(0,0,w,h);
+ const haze=g.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*.42);haze.addColorStop(0,'#262626');haze.addColorStop(1,'#020202');g.fillStyle=haze;g.fillRect(0,0,w,h);
+ const progress=Math.min(1,(Date.now()-formChanged)/950),smooth=progress*progress*(3-2*progress);
+ drawForm(oldForm,1-smooth,cx+(x-.5)*18,cy+(y-.5)*14,scale);
+ drawForm(formIndex,smooth,cx+(x-.5)*18,cy+(y-.5)*14,scale);
+ // Thin white scratches and drifting dust keep the scene alive without adding colour.
+ for(let i=0;i<34;i++){const px=(i*97+t*9)%w,py=(i*53+Math.sin(t*.7+i)*18)%h;g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px,py,1,1.5)}
+ if(flash>0){g.fillStyle='rgba(255,255,255,'+(flash*.09)+')';g.fillRect(0,0,w,h);flash*=.91}
+ anger*=.985;if(blink>0)blink=Math.max(0,blink-.1);
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
 
 const conversation=[];let lastTopic='';
-function localReply(raw){
- const q=raw.toLowerCase(),previous=conversation[conversation.length-1];
- let reply;
- if(/привет|здравств|хай|ку/.test(q))reply='Привет. Ты можешь просто поговорить со мной. Не обязательно придумывать повод.';
- else if(/кто ты|что ты/.test(q))reply='Я — персонаж этой страницы. Могу отвечать через сервер, а если он недоступен — работать в локальном режиме. Никакой мистики за пределами экрана.';
- else if(/страшно|боюсь|тревог/.test(q))reply='Тогда уберём спецэффекты на минуту. Назови одну конкретную вещь, которая сейчас пугает, без догадок о том, чего ты не можешь проверить.';
- else if(/зл|бесит|ненавиж/.test(q))reply='Злость обычно о чём-то сообщает. Что именно произошло — фактами, без приговора себе или кому-то ещё?';
- else if(/скучно|пусто|ничего не/.test(q))reply='Не буду делать вид, что знаю причину. Это больше похоже на усталость, скуку или ощущение, что застрял?';
- else if(/что делать|помоги|совет/.test(q))reply='Сначала отделим проблему от шума. Какой результат ты хочешь получить в итоге?';
- else if(q.endsWith('?'))reply='Я не хочу угадывать. Дай один факт или пример — тогда отвечу точнее.';
- else reply='Я услышал: «'+raw.slice(0,100)+'». Не буду приписывать тебе скрытые мотивы. Что в этом для тебя главное?';
- if(previous&&previous.you.toLowerCase()===q)reply='Ты уже говорил это. Я не хочу повторять шаблон — добавь одну деталь, которая изменилась.';
- conversation.push({you:raw,eye:reply});if(conversation.length>8)conversation.shift();
- return reply+' [ЛОКАЛЬНЫЙ РЕЖИМ]';
-}
 async function answer(raw){
  const history=conversation.slice(-8).flatMap(item=>[{role:'user',content:item.you},{role:'assistant',content:item.eye}]);
- try{
-  const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'eye',text:raw,history}),signal:AbortSignal.timeout(12000)});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Сервер не ответил');
-  const reply=String(data.reply||'').trim();
-  if(!reply)throw new Error('Пустой ответ');
-  conversation.push({you:raw,eye:reply});if(conversation.length>8)conversation.shift();
-  return reply;
- }catch(error){return localReply(raw)}
+ const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'eye',text:raw,history}),signal:AbortSignal.timeout(18000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Мозг не ответил');
+ const reply=String(data.reply||'').trim();
+ if(!reply)throw new Error('Модель вернула пустой ответ');
+ conversation.push({you:raw,eye:reply});if(conversation.length>8)conversation.shift();
+ return reply;
 }
 function react(message,power=1){p.textContent=message;flash=power;anger=power;blink=.72;if(soundOn&&audio){try{osc.frequency.setValueAtTime(42+Math.random()*18,audio.currentTime);gain.gain.setTargetAtTime(.08,audio.currentTime,.03);gain.gain.setTargetAtTime(.001,audio.currentTime+.25,.3)}catch(e){}}if(navigator.vibrate)navigator.vibrate([35,35,80])}
 function move(e){mx=e.clientX/w;my=e.clientY/h;lastInput=Date.now()}addEventListener('pointermove',move,{passive:true});
@@ -63,7 +130,7 @@ function move(e){mx=e.clientX/w;my=e.clientY/h;lastInput=Date.now()}addEventList
 setInterval(()=>{if(Date.now()-lastInput<1900)return;gazeTick++;const spread=gazeTick%4===0?.34:.22;mx=Math.max(.18,Math.min(.82,.5+(Math.random()-.5)*spread*2));my=Math.max(.28,Math.min(.72,.5+(Math.random()-.5)*spread));if(Math.random()<.22)blink=.9;if(Math.random()<.14){mx=Math.max(.16,Math.min(.84,mx+(Math.random()-.5)*.28));my=Math.max(.24,Math.min(.76,my+(Math.random()-.5)*.2));}} ,2100);
 let holdTimer=null,longPressed=false;
 mid.addEventListener('pointerdown',e=>{move(e);longPressed=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{longPressed=true;react('ТЫ УДЕРЖИВАЛ КАСАНИЕ. АРХИВ ОТКРЫТ.',1.35);archive.classList.add('open')},720);});
-function endTouch(){clearTimeout(holdTimer);if(longPressed)return;react('Я ПОЧУВСТВОВАЛ.',.8);const now=Date.now();if(now-lastTap<650)taps++;else taps=1;lastTap=now;if(taps>=3){taps=0;react('ТРИ КАСАНИЯ. СЕКРЕТНЫЙ СЛОЙ ОТКРЫТ.',1.5);p.textContent='ТЫ НАШЁЛ СКРЫТУЮ СТРОКУ: «НЕ ВСЁ, ЧТО ВЫГЛЯДИТ ЖИВЫМ, ДОЛЖНО БЫТЬ ЖИВЫМ».';}}
+function endTouch(){clearTimeout(holdTimer);if(longPressed)return;changeForm();react('ФОРМА ИЗМЕНИЛАСЬ.',.8);const now=Date.now();if(now-lastTap<650)taps++;else taps=1;lastTap=now;if(taps>=3){taps=0;react('ТЫ НАШЁЛ СЛОЙ ПОД ОБОЛОЧКОЙ.',1.5);p.textContent='ОДНА ФОРМА СМЕНИЛА ДРУГУЮ. НИ ОДНА НЕ ОСТАЛАСЬ НАВСЕГДА.';}}
 mid.addEventListener('pointerup',endTouch);mid.addEventListener('pointercancel',()=>clearTimeout(holdTimer));mid.addEventListener('pointerleave',()=>clearTimeout(holdTimer));
 ask.addEventListener('submit',async e=>{e.preventDefault();const s=lie.value.trim();if(!s)return;lie.value='';hint.textContent='НАБЛЮДАТЕЛЬ ОБРАБАТЫВАЕТ ОТВЕТ…';react('…',.35);try{const reply=await answer(s);react(reply,1.15);hint.textContent='КОНТЕКСТ ДИАЛОГА СОХРАНЯЕТСЯ В ЭТОЙ ВКЛАДКЕ.'}catch(err){react(err.message||'СВЯЗЬ ПОТЕРЯНА.',.8);hint.textContent='ПОПРОБУЙ ЕЩЁ РАЗ ЧУТЬ ПОЗЖЕ.'}});
 sound.addEventListener('click',()=>{soundOn=!soundOn;sound.textContent='ЗВУК: '+(soundOn?'ВКЛ':'ВЫКЛ');if(soundOn){const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();if(audio.state==='suspended')audio.resume();if(!osc){osc=audio.createOscillator();gain=audio.createGain();osc.type='sawtooth';osc.frequency.value=44;gain.gain.value=.001;osc.connect(gain);gain.connect(audio.destination);osc.start()}gain.gain.setTargetAtTime(.025,audio.currentTime,.5)}}else if(gain&&audio)gain.gain.setTargetAtTime(.001,audio.currentTime,.2)});

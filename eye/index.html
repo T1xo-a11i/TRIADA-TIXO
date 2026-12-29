@@ -3,101 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030105">
-<title>Цветение</title>
+<meta name="theme-color" content="#020102">
+<title>Bloom</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020102}
-body{background:radial-gradient(ellipse at 50% 50%,#10030a 0,#050205 48%,#010101 85%)}
+body{background:radial-gradient(ellipse at 50% 50%,#160411 0,#080208 48%,#010101 86%)}
 canvas{display:block;width:100%;height:100%;touch-action:manipulation}
-.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.32) 100%)}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%)}
 </style>
 </head>
 <body>
-<canvas id="bloom" aria-label="Зацикленная анимация распускающегося цветка"></canvas>
+<canvas id="bloom" aria-label="A flower blooming from words about love"></canvas>
 <div class="vignette"></div>
 <script>
 (()=>{
 const canvas=document.getElementById('bloom'),ctx=canvas.getContext('2d',{alpha:false});
 let w=0,h=0,dpr=1,last=0;
-const TAU=Math.PI*2,petals=9;
+const TAU=Math.PI*2;
+const words=['LOVE','AMOUR','FOREVER','BELOVED','KISS','HEART','DEVOTION','TENDER','DESIRE','ALWAYS','DARLING','ROMANCE','SOUL','YOURS','CHERISH','PASSION','HONEY','TOGETHER','ADORЕ','SWEETHEART'];
+const petals=6,items=[];
+let seed=2419;
+const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+function build(){
+ items.length=0;
+ for(let p=0;p<petals;p++){
+  // rows of words create a full, rounded petal silhouette
+  for(let row=0;row<12;row++){
+   const u=.12+row*.069;
+   const halfWidth=Math.pow(Math.sin(Math.PI*u),.72)*(.25+.03*rand());
+   const columns=Math.max(2,Math.round(halfWidth*13));
+   for(let j=0;j<columns;j++){
+    const v=columns===1?0:(j/(columns-1)*2-1);
+    items.push({p,u,v:v*(.82+rand()*.16),word:words[Math.floor(rand()*words.length)],size:8+rand()*3.5,shade:rand(),phase:rand()*TAU});
+   }
+  }
+ }
+}
 function resize(){
  dpr=Math.min(window.devicePixelRatio||1,1.5);
  w=innerWidth;h=innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-function petal(angle,open,index,unit){
- const length=unit*(.22+.58*open);
- const width=unit*(.018+.205*open);
- ctx.save();ctx.rotate(angle);
- // soft shadow underneath each petal
- ctx.shadowColor='rgba(255,20,115,.48)';ctx.shadowBlur=10+open*12;
- const grad=ctx.createLinearGradient(0,-width,length,0);
- grad.addColorStop(0,'#6d0b39');
- grad.addColorStop(.28,'#bd155e');
- grad.addColorStop(.72,'#fa4b98');
- grad.addColorStop(1,'#ffb0d1');
- ctx.fillStyle=grad;
- ctx.beginPath();
- ctx.moveTo(0,0);
- ctx.bezierCurveTo(length*.22,-width*1.05,length*.72,-width*1.18,length,0);
- ctx.bezierCurveTo(length*.72,width*1.18,length*.22,width*1.05,0,0);
- ctx.closePath();ctx.fill();
- ctx.shadowBlur=0;
- // delicate luminous vein
- ctx.globalAlpha=.22+.28*open;
- ctx.strokeStyle='#ffd2e4';ctx.lineWidth=1.1;
- ctx.beginPath();ctx.moveTo(2,0);ctx.quadraticCurveTo(length*.48,-width*.06,length*.91,0);ctx.stroke();
- // tiny points of light along the petal
- ctx.globalAlpha=.35;
- for(let j=1;j<=4;j++){
-  const x=length*j/5,y=Math.sin(index*2.1+j*1.7)*width*.28;
-  ctx.fillStyle='#ffd4e5';ctx.beginPath();ctx.arc(x,y,1.1+open*.5,0,TAU);ctx.fill();
- }
- ctx.restore();
-}
+function smooth(t){return t*t*(3-2*t)}
 function frame(now){
  if(!last)last=now;
- const dt=Math.min(40,now-last);last=now;
- const t=(now%10000)/10000;
- // slow opening, a short breath at full bloom, then a soft close
- const open=t<.43?ease(t/.43):t<.57?1:1-ease((t-.57)/.43);
+ const t=(now%12000)/12000;
+ // A bud gently gathers, then opens wide, rests, and folds back in.
+ const open=t<.43?smooth(t/.43):t<.58?1:1-smooth((t-.58)/.42);
  ctx.fillStyle='#020102';ctx.fillRect(0,0,w,h);
  const cx=w/2,cy=h/2,unit=Math.min(w,h)*.34;
  ctx.save();ctx.translate(cx,cy);
- // ambient glow grows as the flower opens
- const glowRadius=unit*(.12+.55*open);
- const glow=ctx.createRadialGradient(0,0,0,0,0,glowRadius);
- glow.addColorStop(0,'rgba(255,100,170,'+(.18+.2*open)+')');
- glow.addColorStop(.45,'rgba(170,10,75,'+(.1+.1*open)+')');
- glow.addColorStop(1,'rgba(70,0,30,0)');
- ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,glowRadius,0,TAU);ctx.fill();
- // petals begin folded together and fan outward from the same base
- for(let ring=0;ring<2;ring++){
-  const n=ring===0?petals:petals;
-  for(let i=0;i<n;i++){
-   const closedAngle=-Math.PI/2+(i-(n-1)/2)*.075;
-   const openAngle=-Math.PI/2+i*TAU/n+ring*.18;
-   const angle=closedAngle+(openAngle-closedAngle)*open;
-   ctx.save();
-   if(ring===1)ctx.globalAlpha=.58;
-   petal(angle,open,i+ring*petals,unit*(ring===0?1:.72));
-   ctx.restore();
-  }
+ const halo=unit*(.18+.78*open);
+ const glow=ctx.createRadialGradient(0,0,0,0,0,halo);
+ glow.addColorStop(0,'rgba(255,90,165,'+(.18+.2*open)+')');
+ glow.addColorStop(.5,'rgba(150,10,75,'+(.09+.08*open)+')');
+ glow.addColorStop(1,'rgba(50,0,25,0)');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,halo,0,TAU);ctx.fill();
+ for(const item of items){
+  const closed=-Math.PI/2+(item.p-(petals-1)/2)*.105;
+  const spread=-Math.PI/2+item.p*TAU/petals;
+  const angle=closed+(spread-closed)*open;
+  const length=unit*(.12+.94*open);
+  const width=unit*(.012+.235*open);
+  const along=item.u*length;
+  const across=item.v*width*Math.pow(Math.sin(Math.PI*item.u),.55);
+  const ca=Math.cos(angle),sa=Math.sin(angle);
+  const x=ca*along-sa*across;
+  const y=sa*along+ca*across;
+  const twinkle=.82+.18*Math.sin(now*.0015+item.phase);
+  ctx.globalAlpha=(.56+.38*open)*twinkle;
+  ctx.fillStyle=item.shade>.83?'#ffd4e7':item.shade>.48?'#ff7eb5':item.shade>.2?'#f04491':'#bd286c';
+  ctx.font='600 '+item.size+'px Georgia,serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(item.word,x,y);
  }
- // bright heart of the flower
- const core=unit*(.035+.045*open);
- const heart=ctx.createRadialGradient(0,0,0,0,0,core*3.8);
- heart.addColorStop(0,'#fff1f7');heart.addColorStop(.22,'#ff83b7');
- heart.addColorStop(.55,'rgba(255,35,125,.8)');heart.addColorStop(1,'rgba(255,0,90,0)');
- ctx.fillStyle=heart;ctx.beginPath();ctx.arc(0,0,core*3.8,0,TAU);ctx.fill();
+ ctx.globalAlpha=1;
+ const core=unit*(.035+.035*open);
+ const heart=ctx.createRadialGradient(0,0,0,0,0,core*4);
+ heart.addColorStop(0,'#fff4fa');heart.addColorStop(.22,'#ffb2d1');
+ heart.addColorStop(.55,'rgba(255,55,140,.8)');heart.addColorStop(1,'rgba(255,0,90,0)');
+ ctx.fillStyle=heart;ctx.beginPath();ctx.arc(0,0,core*4,0,TAU);ctx.fill();
  ctx.restore();
  requestAnimationFrame(frame);
 }
-addEventListener('resize',resize,{passive:true});
-resize();requestAnimationFrame(frame);
+build();addEventListener('resize',resize,{passive:true});resize();requestAnimationFrame(frame);
 })();
 </script>
 </body>

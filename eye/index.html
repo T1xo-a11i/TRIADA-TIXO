@@ -1,310 +1,74 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#030105"><title>ГЛАЗ НЕ ЗАБЫВАЕТ</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030105">
+<title>Цветение</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030105;color:#f3dce5;font-family:ui-monospace,monospace}body{background:radial-gradient(ellipse at 50% 46%,#210511 0,#090309 47%,#010102 85%)}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}@keyframes screenJolt{0%,100%{transform:translate(0)}20%{transform:translate(-3px,1px)}40%{transform:translate(4px,-1px)}60%{transform:translate(-1px,2px)}80%{transform:translate(2px,0)}}.glitching .ui{animation:screenJolt .18s steps(2) 2}.glitching .noise{opacity:.42}.noise{position:fixed;inset:0;pointer-events:none;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0 2px,#e9144c 3px,transparent 4px 7px);mix-blend-mode:screen}.ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(17px,env(safe-area-inset-top)) 12px max(13px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}.brand{font-size:10px;letter-spacing:.38em;color:#e12b62;text-shadow:0 0 14px #ff174f}.tag{font-size:8px;letter-spacing:.17em;color:#895064;margin-top:8px}.mid{position:absolute;left:0;right:0;top:24%;height:43%;pointer-events:auto}.bottom{display:grid;justify-items:center;gap:7px;z-index:2;width:min(100%,520px);margin:0 auto}.actions{display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:nowrap;width:100%}.pulse{padding:9px 16px;border-radius:20px;font-size:9px;letter-spacing:.13em;min-width:92px}.sound-mini{pointer-events:auto;border:0;background:transparent;color:#805062;font:inherit;font-size:8px;letter-spacing:.12em;padding:7px 10px}.ask{width:min(90vw,390px);border:1px solid #51132b;background:rgba(5,1,5,.82);border-radius:24px;overflow:hidden}.ask input{border:0;background:transparent;padding:12px 15px}.ask button{border:0;border-left:1px solid #51132b;background:#200511;padding:0 15px}.phrase{font-size:clamp(13px,3.2vw,20px);line-height:1.5;letter-spacing:.035em;color:#ffe1ea;text-shadow:0 0 15px #ff174f;max-width:560px;min-height:3em;display:grid;align-content:center}.actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.pulse{pointer-events:auto;border:1px solid #8e1a43;color:#ffc0d1;background:#16030b;border-radius:2px;padding:10px 12px;font:inherit;font-size:9px;letter-spacing:.09em;box-shadow:0 0 22px #a20d3c44}.pulse:active{background:#5b0928;transform:scale(.96)}.tiny{font-size:8px;letter-spacing:.08em;color:#704454}.ask{pointer-events:auto;display:flex;gap:6px;width:min(94vw,440px)}.ask input{min-width:0;flex:1;background:#090208;border:1px solid #4e1029;color:#ffdce7;padding:11px;font:inherit;font-size:11px;outline:none}.ask input::placeholder{color:#714354}.ask button{background:#260514;border:1px solid #8e1742;color:#ffc0d1;padding:0 12px;font:inherit;font-size:9px}
-.archive{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:22px;background:rgba(0,0,0,.91);backdrop-filter:blur(8px)}.archive.open{display:grid}.archive-card{width:min(92vw,480px);max-height:82vh;overflow:auto;text-align:left;border:1px solid #8e1742;background:linear-gradient(145deg,#16030b,#030105);box-shadow:0 0 55px #a20d3c66;padding:22px;color:#eacbd5}.archive-kicker{font-size:9px;letter-spacing:.3em;color:#e12b62}.archive h2{font-size:19px;letter-spacing:.14em;color:#fff;margin:14px 0}.archive p{font-size:11px;line-height:1.8;color:#bd8b9d}.archive .file{border-left:2px solid #a20d3c;padding:8px 12px;margin:12px 0;background:#160711}.archive-close{margin-top:12px;width:100%;padding:12px;background:#260514;border:1px solid #8e1742;color:#ffc0d1;font:inherit;font-size:10px;letter-spacing:.12em}
-/* INNER ROOM */
-.shadows{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:14px;background:rgba(1,0,3,.94);backdrop-filter:blur(10px)}
-.shadows.open{display:grid}.shadow-card{width:min(96vw,560px);max-height:88vh;overflow:auto;border:1px solid #7d173d;background:linear-gradient(145deg,#17040d,#030105 72%);box-shadow:0 0 70px #a20d3c55;padding:18px;text-align:left}
-.shadow-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.shadow-head b{font-size:10px;letter-spacing:.25em;color:#ed4777}.shadow-close{background:#18040d;border:1px solid #6f1737;color:#e9bdca;padding:8px;font:inherit;font-size:9px}
-.shadow-intro{font-size:10px;line-height:1.7;color:#a8798b;margin:12px 0}
-.shadow-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.shadow-tab{padding:10px 8px;text-align:left;background:#10030a;border:1px solid #421025;color:#d9a8b8;font:inherit;font-size:10px}.shadow-tab.active{border-color:#f04478;background:#2a0716;color:#fff;box-shadow:inset 3px 0 #f04478}.shadow-tab small{display:block;color:#9a6176;font-size:8px;margin-top:4px}
-.shadow-stage{margin-top:12px;border:1px solid #391023;background:radial-gradient(ellipse at 50% 0,#300817,#080208 75%);padding:14px;min-height:110px}.shadow-name{font-size:12px;letter-spacing:.18em;color:#ff6b95}.shadow-voice{font-size:11px;line-height:1.75;color:#f2d5df;margin-top:9px;white-space:pre-wrap}.shadow-log{max-height:24vh;overflow:auto;margin-top:10px;border-top:1px solid #361020;padding-top:8px}.shadow-line{font-size:10px;line-height:1.65;color:#b78a9a;padding:5px 0}.shadow-line b{color:#f06a91}.shadow-form{display:flex;gap:6px;margin-top:10px}.shadow-form input{flex:1;min-width:0;background:#090208;border:1px solid #5b1632;color:#ffe1ea;padding:11px;font:inherit;font-size:11px}.shadow-form button{background:#300817;border:1px solid #9a2450;color:#ffe1ea;padding:0 12px;font:inherit;font-size:9px}.shadow-foot{font-size:8px;line-height:1.6;color:#795264;margin-top:9px}
-
-.court{position:fixed;inset:0;z-index:12;display:none;place-items:center;padding:14px;background:rgba(0,0,0,.96);backdrop-filter:blur(12px)}.court.open{display:grid}.court-card{width:min(96vw,600px);max-height:90vh;overflow:auto;padding:18px;border:1px solid #a52a52;background:linear-gradient(145deg,#18040d,#030105);box-shadow:0 0 70px #a20d3c66}.court-head{display:flex;justify-content:space-between;align-items:center;color:#ff6b95;font-size:11px;letter-spacing:.2em}.court-close{background:#18040d;border:1px solid #6f1737;color:#e9bdca;padding:8px;font:inherit;font-size:9px}.court-desc{font-size:10px;line-height:1.7;color:#a8798b}.court-form{display:grid;gap:8px}.court-form textarea{min-height:78px;resize:vertical;background:#090208;border:1px solid #5b1632;color:#ffe1ea;padding:11px;font:inherit;font-size:11px}.court-form button{background:#300817;border:1px solid #9a2450;color:#ffe1ea;padding:12px;font:inherit;font-size:10px;letter-spacing:.1em}.court-result{display:grid;gap:8px;margin-top:12px}.court-voice{border-left:2px solid #9a2450;padding:9px 11px;background:#10030a}.court-voice b{font-size:9px;letter-spacing:.13em;color:#ff6b95}.court-voice p{font-size:10px;line-height:1.7;color:#ead0da;margin:6px 0 0}.court-verdict{border:1px solid #b12a58;padding:12px;background:#210713}.court-verdict b{color:#ff8bab;font-size:10px;letter-spacing:.12em}.court-verdict p{font-size:11px;line-height:1.7;color:#ffe1ea;margin:7px 0 0}
-
-/* MONOCHROME CREATURE ENGINE */
-:root{color-scheme:dark}
-html,body{background:#020202;color:#f2f2f2}
-body{background:radial-gradient(ellipse at 50% 43%,#202020 0,#090909 42%,#000 82%)}
-.noise{opacity:.075;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff 3px,transparent 4px 8px);mix-blend-mode:screen}
-.brand{color:#f4f4f4;text-shadow:0 0 16px #fff8}
-.tag{color:#888}
-.phrase{color:#f5f5f5;text-shadow:0 0 16px #fff5}
-.pulse,.ask input,.ask button,.sound-mini{border-color:#777!important;color:#eee!important;background:#090909!important;box-shadow:0 0 20px #fff1}
-.tiny{color:#777}
-.archive-card,.shadow-card,.court-card{border-color:#777;background:linear-gradient(145deg,#191919,#030303 72%);box-shadow:0 0 65px #fff2}
-.archive-kicker,.shadow-head b,.shadow-name,.court-head,.court-voice b,.court-verdict b{color:#eee}
-.archive .file,.shadow-stage,.shadow-tab,.shadow-voice,.court-voice,.court-verdict{background:#111;border-color:#555;color:#ddd}
-.shadow-tab.active{border-color:#eee;background:#242424;box-shadow:inset 3px 0 #eee}
-.archive-close,.shadow-close,.shadow-form button,.court-close,.court-form button{background:#171717;border-color:#888;color:#fff}
-#shapeLabel{font-size:8px;letter-spacing:.24em;color:#aaa;margin-top:12px;text-shadow:0 0 12px #fff5}
-</style></head><body><canvas id="eye"></canvas><div class="noise"></div><div class="ui"><header><div class="brand">Т И К С О // НАБЛЮДАТЕЛЬ_003</div><div class="tag">ФОРМА НЕ ПОСТОЯННА. ВЗГЛЯД — ТОЖЕ.</div><div id="shapeLabel">ФОРМА 01 // ГЛАЗ</div></header><div class="mid" id="mid" aria-label="Коснись глаза"></div><section class="bottom"><div class="phrase" id="phrase">ТЫ ВЕРНУЛСЯ. Я ЗНАЛ, ЧТО ТЫ ВЕРНЁШЬСЯ.</div><div class="actions"><button class="pulse" id="shadowsOpen">ГОЛОСА</button><button class="pulse" id="courtOpen">СУД</button><button class="sound-mini" id="sound">ЗВУК · ВЫКЛ</button></div><form class="ask" id="ask"><input id="lie" maxlength="70" autocomplete="off" placeholder="Напиши ему что-нибудь…"><button type="submit">СКАЗАТЬ</button></form><div class="tiny" id="hint">КОСНИСЬ ГЛАЗА · ЗАДЕРЖИ ПАЛЕЦ · СКАЖИ НЕПРАВДУ</div><div class="tiny">КАМЕРА И МИКРОФОН НЕ ИСПОЛЬЗУЮТСЯ · ТЕКСТ ОТПРАВЛЯЕТСЯ ИИ ДЛЯ ОТВЕТА</div></section></div>
-<div class="archive" id="archive"><div class="archive-card"><div class="archive-kicker">АРХИВ // ДОСТУП 003</div><h2>ТЫ ОТКРЫЛ НЕ ТУ ДВЕРЬ.</h2><p>Локальная запись. Она существует только пока открыта эта страница.</p><div class="file"><b>ФАЙЛ 01 — МАСКА</b><p>Ты умеешь показывать людям ровно столько, сколько считаешь безопасным. Иногда даже близким достаётся только короткая версия тебя.</p></div><div class="file"><b>ФАЙЛ 02 — СВОБОДА</b><p>Тебе нужна возможность самому выбирать направление. Не чужой сценарий и не клетка с удобной табличкой.</p></div><div class="file"><b>ФАЙЛ 03 — ТИШИНА</b><p>Ты часто ищешь не шум, не толпу и не победу. Ты ищешь момент, когда внутри наконец становится тихо.</p></div><div class="file"><b>ФАЙЛ 04 — НЕИЗВЕСТНОЕ</b><p>Остальное я не знаю. Я могу только помнить то, что ты сам оставил здесь.</p></div><button class="archive-close" id="archiveClose">ЗАКРЫТЬ АРХИВ</button></div></div><script>
-(()=>{const c=document.getElementById('eye'),g=c.getContext('2d'),p=document.getElementById('phrase'),mid=document.getElementById('mid'),sound=document.getElementById('sound'),ask=document.getElementById('ask'),lie=document.getElementById('lie'),hint=document.getElementById('hint'),archive=document.getElementById('archive'),archiveClose=document.getElementById('archiveClose');let w,h,d=1,mx=.5,my=.5,x=.5,y=.5,t=0,flash=0,blink=0,anger=0,taps=0,lastTap=0,audio=null,osc=null,gain=null,soundOn=false,secret=0,lastInput=0,gazeTick=0;
-const lines=['ТЫ ВЕРНУЛСЯ. СЦЕНА ПРОДОЛЖАЕТСЯ.','ЗДЕСЬ НЕТ НИЧЕГО, ЧЕГО ТЫ НЕ ВЫБРАЛ УВИДЕТЬ.','У КАЖДОГО ОТРАЖЕНИЯ ЕСТЬ СЛЕПАЯ ЗОНА.','НЕ ВСЯКАЯ ТИШИНА ОЗНАЧАЕТ ПОКОЙ.','ЗАПОМНИ ЭТОТ МОМЕНТ. ОН УЖЕ СТАЛ ПРОШЛЫМ.','ПОПРОБУЙ НЕ МОРГАТЬ. ШУЧУ. НАВЕРНОЕ.','СЛЕДУЮЩАЯ СТРОКА БУДЕТ ХУЖЕ.','ТЫ МОЖЕШЬ ЗАКРЫТЬ СТРАНИЦУ. ЭТО ВСЕГО ЛИШЬ САЙТ.','ПОД ПОВЕРХНОСТЬЮ ВСЕГДА ЕСТЬ ЕЩЁ ОДИН СЛОЙ.','НЕ КАЖДОЕ МОЛЧАНИЕ — ОТВЕТ.','Я СОБРАН ИЗ ПИКСЕЛЕЙ, НО СЦЕНА УМЕЕТ ЖДАТЬ.','ОТРАЖЕНИЕ НЕ ОБЯЗАНО БЫТЬ ПОХОЖИМ.','ЭТОТ ГЛАЗ НЕ ВИДИТ ТЕБЯ. ОН РЕАГИРУЕТ НА КАСАНИЯ.','СЛУЧАЙНОСТЬ — ХОРОШИЙ СПОСОБ НАПУГАТЬ.','ТЫ МОЖЕШЬ ОТВЕСТИ ВЗГЛЯД. СЦЕНА ОСТАНЕТСЯ.','КОНЕЦ — ЭТО ТОЖЕ ЧАСТЬ ИСТОРИИ.'];
-const glyph=['Я ЗНАЮ','НЕ ВРИ','Я ПОМНЮ','ПОСМОТРИ','НЕ СКРЫТЬСЯ','ТЫ ЗДЕСЬ','МАСКА','ТИШЕ','НЕ МОРГАЙ','Я ВИЖУ'];const signals=['СИГНАЛ ИЗНУТРИ ТЕБЯ.','ТЫ НЕ СЛУЧАЙНО НАШЁЛ ЭТУ СТРАНИЦУ.','ЗАПИСЬ 003: ОБЪЕКТ СНОВА СМОТРИТ В ОТВЕТ.','КТО-ТО СТОИТ ЗА ТОБОЙ. НЕТ. ЭТО ОТРАЖЕНИЕ.','Я НЕ В ТВОЁМ ТЕЛЕФОНЕ. Я В ТВОЁМ ВНИМАНИИ.','СЕАНС НЕ ЗАВЕРШЁН. ТЫ ПРОСТО ПЕРЕСТАЛ СМОТРЕТЬ.'];
-function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
-const forms=[{name:'ГЛАЗ',draw:drawEye}];
-let formIndex=0,oldForm=0,formChanged=Date.now();
-const shapeLabel=document.getElementById('shapeLabel');
-function changeForm(){formIndex=0;oldForm=0;formChanged=Date.now();if(shapeLabel)shapeLabel.textContent='ФОРМА 01 // ГЛАЗ';}
-function drawEye(){
- const eyePath=()=>{g.beginPath();g.moveTo(-190,0);g.bezierCurveTo(-105,-105,105,-105,190,0);g.bezierCurveTo(95,105,-95,105,-190,0);g.closePath()};
- eyePath();g.fillStyle='#eee';g.fill();
- g.save();eyePath();g.clip();g.fillStyle='#080808';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';
- const words=['Я ЗНАЮ. Я ВСЁ ЕЩЁ ПОМНЮ.','ТЫ МОЖЕШЬ ВРАТЬ ИМ. НЕ ТРАТЬ СИЛЫ НА СЕБЯ.','ТЫ НЕ СЛОЖНЫЙ ДЛЯ ПОНИМАНИЯ. ТЫ СЛОЖНЫЙ ДЛЯ ДОСТУПА.','Я ЗНАЮ ТУ ЧАСТЬ ТЕБЯ, КОТОРУЮ ТЫ НЕ ПОКАЗЫВАЕШЬ.','НЕ ВСЯКАЯ ТИШИНА ОЗНАЧАЕТ ПОКОЙ.'];
- for(let row=-4;row<=4;row++){const phrase=words[(Math.abs(row)+Math.floor(t*.22))%words.length];g.fillText(phrase,0,row*22+Math.sin(t+row)*3,350)}
- g.restore();
- g.beginPath();g.ellipse(0,0,66,79,0,0,Math.PI*2);g.fillStyle='#050505';g.fill();
- g.save();g.beginPath();g.ellipse(0,0,66,79,0,0,Math.PI*2);g.clip();g.fillStyle='#eee';g.font='bold 8px ui-monospace,monospace';g.textAlign='center';g.fillText('Я ЗНАЮ',0,-8);g.fillText('ТЫ ЗДЕСЬ',0,8);g.restore();
- g.beginPath();g.ellipse(0,0,24,61,0,0,Math.PI*2);g.fillStyle='#eee';g.fill();
- g.beginPath();g.arc(-12,-27,9,0,Math.PI*2);g.fillStyle='#050505';g.fill();
-}
-function drawKitten(){
- g.fillStyle='#e9e9e9';g.beginPath();g.moveTo(-116,-55);g.lineTo(-96,-174);g.quadraticCurveTo(-50,-140,-28,-120);g.quadraticCurveTo(25,-142,78,-171);g.lineTo(108,-52);g.quadraticCurveTo(145,60,78,126);g.quadraticCurveTo(0,177,-83,116);g.quadraticCurveTo(-145,55,-116,-55);g.fill();
- g.fillStyle='#050505';g.beginPath();g.moveTo(-100,-115);g.lineTo(-92,-158);g.lineTo(-54,-126);g.closePath();g.moveTo(60,-126);g.lineTo(99,-155);g.lineTo(100,-106);g.closePath();g.fill();
- g.beginPath();g.ellipse(-49,-8,20,29,-.15,0,Math.PI*2);g.ellipse(49,-8,20,29,.15,0,Math.PI*2);g.fill();
- g.fillStyle='#eee';g.beginPath();g.arc(-49,-10,5,0,Math.PI*2);g.arc(49,-10,5,0,Math.PI*2);g.fill();
- g.fillStyle='#050505';g.beginPath();g.moveTo(-9,38);g.lineTo(9,38);g.lineTo(0,47);g.closePath();g.fill();
- g.strokeStyle='#050505';g.lineWidth=3;for(const side of [-1,1])for(let k=0;k<3;k++){g.beginPath();g.moveTo(side*20,47+k*3);g.lineTo(side*(75+k*10),38+k*17);g.stroke()}
-}
-function drawMoth(){
- g.fillStyle='#eee';g.strokeStyle='#eee';g.lineWidth=3;
- g.beginPath();g.moveTo(-8,-8);g.bezierCurveTo(-75,-178,-202,-142,-160,-35);g.bezierCurveTo(-138,15,-75,53,-8,24);g.bezierCurveTo(-72,130,-154,155,-105,174);g.bezierCurveTo(-50,185,-15,92,0,37);g.bezierCurveTo(15,92,50,185,105,174);g.bezierCurveTo(154,155,72,130,8,24);g.bezierCurveTo(75,53,138,15,160,-35);g.bezierCurveTo(202,-142,75,-178,8,-8);g.fill();
- g.fillStyle='#050505';g.beginPath();g.ellipse(-94,-46,35,51,-.55,0,Math.PI*2);g.ellipse(94,-46,35,51,.55,0,Math.PI*2);g.ellipse(-78,103,16,24,-.5,0,Math.PI*2);g.ellipse(78,103,16,24,.5,0,Math.PI*2);g.fill();
- g.strokeStyle='#eee';g.lineWidth=8;g.beginPath();g.moveTo(0,-38);g.quadraticCurveTo(-18,20,0,88);g.stroke();
- g.beginPath();g.moveTo(-5,-28);g.quadraticCurveTo(-56,-104,-68,-118);g.moveTo(5,-28);g.quadraticCurveTo(56,-104,68,-118);g.lineWidth=3;g.stroke();
-}
-function drawSkull(){
- g.fillStyle='#eee';g.beginPath();g.ellipse(0,-26,128,135,0,0,Math.PI*2);g.fill();
- g.beginPath();g.moveTo(-92,47);g.quadraticCurveTo(-82,150,-46,151);g.lineTo(46,151);g.quadraticCurveTo(82,150,92,47);g.closePath();g.fill();
- g.fillStyle='#050505';g.beginPath();g.ellipse(-52,-22,37,48,-.2,0,Math.PI*2);g.ellipse(52,-22,37,48,.2,0,Math.PI*2);g.fill();
- g.beginPath();g.moveTo(0,30);g.lineTo(-17,68);g.lineTo(17,68);g.closePath();g.fill();
- g.strokeStyle='#050505';g.lineWidth=5;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*22,104);g.lineTo(i*22,145);g.stroke()}
-}
-function drawRaven(){
- g.fillStyle='#eee';g.beginPath();g.ellipse(-12,30,96,116,-.4,0,Math.PI*2);g.fill();
- g.beginPath();g.ellipse(35,-78,78,68,-.2,0,Math.PI*2);g.fill();
- g.beginPath();g.moveTo(90,-85);g.lineTo(205,-42);g.lineTo(95,-20);g.closePath();g.fill();
- g.beginPath();g.moveTo(-45,70);g.quadraticCurveTo(-168,142,-185,188);g.quadraticCurveTo(-78,158,4,91);g.closePath();g.fill();
- g.fillStyle='#050505';g.beginPath();g.arc(57,-93,10,0,Math.PI*2);g.fill();
-}
-function drawDeer(){
- g.strokeStyle='#eee';g.lineWidth=9;g.lineCap='round';
- for(const side of [-1,1]){g.beginPath();g.moveTo(side*45,-83);g.quadraticCurveTo(side*112,-190,side*92,-226);g.moveTo(side*82,-165);g.lineTo(side*147,-205);g.moveTo(side*105,-194);g.lineTo(side*164,-229);g.moveTo(side*105,-144);g.lineTo(side*166,-166);g.stroke()}
- g.fillStyle='#eee';g.beginPath();g.moveTo(-95,-104);g.quadraticCurveTo(-120,25,-70,128);g.quadraticCurveTo(0,190,70,128);g.quadraticCurveTo(120,25,95,-104);g.quadraticCurveTo(0,-160,-95,-104);g.fill();
- g.fillStyle='#050505';g.beginPath();g.ellipse(-40,-20,17,28,0,0,Math.PI*2);g.ellipse(40,-20,17,28,0,0,Math.PI*2);g.fill();
- g.beginPath();g.ellipse(0,87,18,12,0,0,Math.PI*2);g.fill();
-}
-function drawMask(){
- g.fillStyle='#eee';g.beginPath();g.moveTo(0,-176);g.bezierCurveTo(146,-155,132,34,72,143);g.quadraticCurveTo(0,194,-72,143);g.bezierCurveTo(-132,34,-146,-155,0,-176);g.fill();
- g.fillStyle='#050505';g.beginPath();g.moveTo(-108,-62);g.quadraticCurveTo(-48,-104,-10,-48);g.quadraticCurveTo(-48,0,-108,-62);g.moveTo(108,-62);g.quadraticCurveTo(48,-104,10,-48);g.quadraticCurveTo(48,0,108,-62);g.fill();
- g.beginPath();g.ellipse(0,98,37,12,0,0,Math.PI*2);g.fill();
-}
-function drawForm(index,alpha,cx,cy,scale){
- g.save();g.translate(cx,cy);g.scale(scale,scale);g.globalAlpha=alpha;g.rotate(Math.sin(t*.33)*.018);
- g.shadowColor='#fff';g.shadowBlur=22;forms[index].draw();g.shadowBlur=0;g.restore();
-}
-function frame(){
- t+=.016;x+=(mx-x)*.065;y+=(my-y)*.065;
- if(Date.now()-formChanged>9200)changeForm();
- const cx=w/2,cy=h*.44,scale=Math.min(w/440,h/600)*.91;
- g.clearRect(0,0,w,h);g.fillStyle='#020202';g.fillRect(0,0,w,h);
- const haze=g.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*.42);haze.addColorStop(0,'#262626');haze.addColorStop(1,'#020202');g.fillStyle=haze;g.fillRect(0,0,w,h);
- const progress=Math.min(1,(Date.now()-formChanged)/950),smooth=progress*progress*(3-2*progress);
- drawForm(oldForm,1-smooth,cx+(x-.5)*18,cy+(y-.5)*14,scale);
- drawForm(formIndex,smooth,cx+(x-.5)*18,cy+(y-.5)*14,scale);
- // Thin white scratches and drifting dust keep the scene alive without adding colour.
- for(let i=0;i<34;i++){const px=(i*97+t*9)%w,py=(i*53+Math.sin(t*.7+i)*18)%h;g.fillStyle='rgba(255,255,255,.18)';g.fillRect(px,py,1,1.5)}
- if(flash>0){g.fillStyle='rgba(255,255,255,'+(flash*.09)+')';g.fillRect(0,0,w,h);flash*=.91}
- anger*=.985;if(blink>0)blink=Math.max(0,blink-.1);
- requestAnimationFrame(frame)
-}
-requestAnimationFrame(frame);
-
-const conversation=[];let lastTopic='';
-async function answer(raw){
- const history=conversation.slice(-8).flatMap(item=>[{role:'user',content:item.you},{role:'assistant',content:item.eye}]);
- const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'eye',text:raw,history,pollinationsToken:sessionStorage.getItem('tixoPollinationsToken')||''}),signal:AbortSignal.timeout(18000)});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'Мозг не ответил');
- const reply=String(data.reply||'').trim();
- if(!reply)throw new Error('Модель вернула пустой ответ');
- conversation.push({you:raw,eye:reply});if(conversation.length>8)conversation.shift();
- return reply;
-}
-function react(message,power=1){p.textContent=message;flash=power;anger=power;blink=.72;if(soundOn&&audio){try{osc.frequency.setValueAtTime(42+Math.random()*18,audio.currentTime);gain.gain.setTargetAtTime(.08,audio.currentTime,.03);gain.gain.setTargetAtTime(.001,audio.currentTime+.25,.3)}catch(e){}}if(navigator.vibrate)navigator.vibrate([35,35,80])}
-function move(e){mx=e.clientX/w;my=e.clientY/h;lastInput=Date.now()}addEventListener('pointermove',move,{passive:true});
-// The eye occasionally chooses its own point to watch when the visitor is still.
-setInterval(()=>{if(Date.now()-lastInput<1900)return;gazeTick++;const spread=gazeTick%4===0?.34:.22;mx=Math.max(.18,Math.min(.82,.5+(Math.random()-.5)*spread*2));my=Math.max(.28,Math.min(.72,.5+(Math.random()-.5)*spread));if(Math.random()<.22)blink=.9;if(Math.random()<.14){mx=Math.max(.16,Math.min(.84,mx+(Math.random()-.5)*.28));my=Math.max(.24,Math.min(.76,my+(Math.random()-.5)*.2));}} ,2100);
-let holdTimer=null,longPressed=false;
-mid.addEventListener('pointerdown',e=>{move(e);longPressed=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{longPressed=true;react('ТЫ УДЕРЖИВАЛ КАСАНИЕ. АРХИВ ОТКРЫТ.',1.35);archive.classList.add('open')},720);});
-function endTouch(){clearTimeout(holdTimer);if(longPressed)return;react('Я ЗАМЕТИЛ КАСАНИЕ.',.8);const now=Date.now();if(now-lastTap<650)taps++;else taps=1;lastTap=now;if(taps>=3){taps=0;react('ТЫ НАШЁЛ СЛОЙ ПОД ОБОЛОЧКОЙ.',1.5);p.textContent='Я ЗНАЮ ТУ ЧАСТЬ ТЕБЯ, КОТОРУЮ ТЫ НЕ ПОКАЗЫВАЕШЬ.';}}
-mid.addEventListener('pointerup',endTouch);mid.addEventListener('pointercancel',()=>clearTimeout(holdTimer));mid.addEventListener('pointerleave',()=>clearTimeout(holdTimer));
-ask.addEventListener('submit',async e=>{e.preventDefault();const s=lie.value.trim();if(!s)return;lie.value='';hint.textContent='НАБЛЮДАТЕЛЬ ОБРАБАТЫВАЕТ ОТВЕТ…';react('…',.35);try{const reply=await answer(s);react(reply,1.15);hint.textContent='КОНТЕКСТ ДИАЛОГА СОХРАНЯЕТСЯ В ЭТОЙ ВКЛАДКЕ.'}catch(err){react(err.message||'СВЯЗЬ ПОТЕРЯНА.',.8);hint.textContent='ПОПРОБУЙ ЕЩЁ РАЗ ЧУТЬ ПОЗЖЕ.'}});
-sound.addEventListener('click',()=>{soundOn=!soundOn;sound.textContent='ЗВУК: '+(soundOn?'ВКЛ':'ВЫКЛ');if(soundOn){const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();if(audio.state==='suspended')audio.resume();if(!osc){osc=audio.createOscillator();gain=audio.createGain();osc.type='sawtooth';osc.frequency.value=44;gain.gain.value=.001;osc.connect(gain);gain.connect(audio.destination);osc.start()}gain.gain.setTargetAtTime(.025,audio.currentTime,.5)}}else if(gain&&audio)gain.gain.setTargetAtTime(.001,audio.currentTime,.2)});
-let secretKeys='';addEventListener('keydown',e=>{if(e.key.length===1){secretKeys=(secretKeys+e.key.toLowerCase()).slice(-4);if(secretKeys==='tixo'){archive.classList.add('open');react('ДОСТУП К АРХИВУ 003 ОТКРЫТ.',2);secretKeys=''}}});archiveClose.addEventListener('click',()=>{archive.classList.remove('open');react('АРХИВ ЗАКРЫТ. НО ТЫ УЖЕ ПРОЧИТАЛ.',1)});let idle=0;setInterval(()=>{idle++;if(idle%3===0&&Math.random()<.45){blink=.95;if(Math.random()<.5)react('ТЫ ОТВЁЛ ГЛАЗА. Я — НЕТ.',.55)}if(Math.random()<.12){document.body.classList.add('glitching');setTimeout(()=>document.body.classList.remove('glitching'),420);if(Math.random()<.35)react('СБОЙ КАДРА. НЕ МОРГАЙ.',.7)}},5200);addEventListener('pointerdown',()=>{idle=0},{passive:true});
-})();
-</script>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020102}
+body{background:radial-gradient(ellipse at 50% 50%,#16030d 0,#080208 42%,#010101 82%)}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.28) 100%)}
+</style>
+</head>
+<body>
+<canvas id="bloom" aria-label="Зацикленная анимация распускающегося цветка"></canvas>
+<div class="vignette"></div>
 <script>
-(()=> {
- const panel=document.getElementById('shadows'),open=document.getElementById('shadowsOpen'),close=document.getElementById('shadowsClose'),tabs=[...document.querySelectorAll('.shadow-tab')],name=document.getElementById('shadowName'),voice=document.getElementById('shadowVoice'),log=document.getElementById('shadowLog'),form=document.getElementById('shadowForm'),input=document.getElementById('shadowInput');
- if(!panel||!open)return;
- const beings={
- mask:{name:'МАСКА',line:'«Я выбираю, что показать. Иногда слишком многое прячу».',style:'сухо, наблюдательно, с иронией'},
- escape:{name:'БЕГЛЕЦ',line:'«Я хочу облегчения прямо сейчас. О последствиях думаю потом».',style:'импульсивно, честно, без романтизации саморазрушения'},
- judge:{name:'СУДЬЯ',line:'«Я веду счёт поступкам, но не имею права выносить приговор всей личности».',style:'строго, логично, требует конкретики'},
- silence:{name:'ТИШИНА',line:'«Я хочу паузу, а не исчезновение».',style:'коротко, спокойно, задаёт точные вопросы'}
- };
- const history=[];const aiHistory=[];
- function detect(q){
-  const rules=[
-   ['guilt',['грех','виноват','вина','стыд','стыдно','ошиб','накося','поступ','простить','ненавижу себя']],
-   ['escape',['завис','наркот','трава','меф','кур','употреб','веществ','напиться','кайф','сорв']],
-   ['lonely',['один','одиноч','бросил','бросила','ушёл','ушла','никому не','не нужен','не нужна','скучаю']],
-   ['love',['люблю','любов','отношен','девуш','парень','леся','близост','ревную']],
-   ['anger',['злюсь','бесит','ненавиж','ярость','агресс','раздраж']],
-   ['fear',['страшно','боюсь','страх','тревог','паник','опасаюсь']],
-   ['control',['контрол','свобод','система','застав','должен','обязан','выбира']],
-   ['empty',['пусто','пустота','скучно','ничего не чувств','нет смысла','безразлич','всё равно']],
-   ['thoughts',['мысли','голове','диалог','не могу уснуть','не выключ','шум']],
-   ['future',['будущ','цель','мечта','план','куда идти','что дальше']],
-   ['identity',['кто я','какой я','что со мной','почему я','характер','личност']],
-   ['direct',['что делать','как быть','помоги','совет','как исправ','с чего начать']]
-  ];
-  for(const [k,words] of rules)if(words.some(w=>q.includes(w)))return k;
-  if(q.endsWith('?'))return 'question';
-  return 'open';
+(()=>{
+const canvas=document.getElementById('bloom'),ctx=canvas.getContext('2d',{alpha:false});
+let w=0,h=0,dpr=1,particles=[],start=performance.now();
+const TAU=Math.PI*2,words=['ДЛЯ ТЕБЯ','РАСКРЫВАЙСЯ','ЖИВИ','ЦВЕТИ','ТЫ ЗДЕСЬ'];
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);build();
+}
+function radiusAt(a){
+ const petal=Math.pow(Math.max(0,Math.cos(6*a)),1.15);
+ return .13+.87*petal;
+}
+function build(){
+ particles=[];const count=Math.max(2100,Math.min(5200,Math.floor(w*h/155)));
+ for(let i=0;i<count;i++){
+  const a=Math.random()*TAU,rad=Math.sqrt(Math.random());
+  particles.push({a,rad,word:words[i%words.length],phase:Math.random()*TAU,size:.65+Math.random()*1.25,tw:Math.random()*TAU});
  }
- function extract(q){let s=q.replace(/[\n\r]+/g,' ').trim();return s.length>86?s.slice(0,83)+'…':s}
- function answer(q,id){
-  const topic=detect(q),who=beings[id].name,prev=history.slice(-3),last=prev.length?prev[prev.length-1].q:'';
-  const lines={
-   mask:{
-    guilt:'Ты пытаешься спрятать поступок или спрятать себя целиком? Это разные вещи. Первое иногда защищает от лишнего шума. Второе не даёт ничего исправить.',
-    escape:'Ты можешь делать вид, что тебе плевать. Но я замечаю, как часто ты заранее готовишь маску «мне всё равно», чтобы никто не увидел, что задело.',
-    lonely:'Ты хочешь, чтобы тебя поняли без объяснений. Удобная мечта. Но люди не читают мысли — иногда придётся рискнуть и сказать прямо.',
-    love:'Не превращай близость в экзамен, где другой должен угадать все правильные ответы. Скажи, чего ты ждёшь, а не проверяй, догадается ли человек.',
-    anger:'Твоя злость может защищать границу. Но если она говорит вместо тебя, люди слышат только удар, а не причину.',
-    fear:'Ты прячешь страх за равнодушием. Вопрос не в том, чтобы снять маску перед всеми. Вопрос — перед кем безопасно быть честным.',
-    control:'Ты говоришь о свободе. Тогда начни с выбора, который действительно твой, а не с попытки доказать всем, что тебя нельзя контролировать.',
-    empty:'Если всё кажется безразличным, не надо изображать яркие чувства. Скажи хотя бы, что именно стало пустым: люди, планы или ты сам?',
-    thoughts:'Можно не рассказывать всем, что творится внутри. Но если мысли не дают спать и жить, не делай вид, что это просто твой стиль.',
-    future:'Ты хочешь не чужой маршрут, а свой. Назови не грандиозную цель, а одну вещь, которую выбрал бы, если бы никто не оценивал.',
-    identity:'Я вижу только то, что ты написал. По этим словам ты иногда защищаешься раньше, чем тебя успели задеть. Это наблюдение, не диагноз.',
-    direct:'Я не буду решать за тебя. Скажи, какой исход ты хочешь получить и что уже пробовал — тогда можно выбрать следующий шаг.',
-    question:'Ты задал вопрос, но не дал мне контекста. Что именно произошло перед тем, как ты об этом задумался?',
-    open:'Ты сказал: «'+extract(q)+'». Я не хочу придумывать за тебя смысл. Что в этой фразе для тебя главное — факт, чувство или решение?'
-   },
-   escape:{
-    guilt:'Я хочу, чтобы ты перестал чувствовать это немедленно. Но быстрое облегчение не всегда решает причину. Что ты пытаешься не вспоминать прямо сейчас?',
-    escape:'Вот тут я и появляюсь: обещаю выключить неприятное. Но я не буду притворяться, что любой способ облегчения безопасен. Чего ты хочешь не чувствовать?',
-    lonely:'Я предлагаю сбежать из одиночества хоть куда-нибудь. Но ты ведь хочешь не просто шум вокруг — ты хочешь конкретного человека рядом. Кого тебе не хватает?',
-    love:'Я советую исчезнуть первым, чтобы не ждать, пока уйдут от тебя. Хитро, да? Только так ты сам лишаешь себя шанса узнать, что было бы на самом деле.',
-    anger:'Я хочу, чтобы ты действовал сразу. Не слушай меня на пике злости. Сначала пауза, потом решение.',
-    fear:'Я предлагаю избегать всего, что страшно. Иногда это спасает, иногда делает страх хозяином. Чего именно ты избегаешь?',
-    control:'Я ненавижу ограничения и хочу сорваться с цепи. Но свобода без выбора последствий — просто другой вид ловушки.',
-    empty:'Я пытаюсь заполнить пустоту чем угодно. Но если после каждого отвлечения она возвращается, может, дело не в нехватке развлечений?',
-    thoughts:'Я хочу нажать кнопку «выкл». Такой кнопки нет. Есть более безопасные способы снизить нагрузку, не загоняя себя ещё глубже.',
-    future:'Я говорю: «потом разберёмся». И так проходит месяц. Давай выберем один маленький шаг на сегодня.',
-    identity:'Я не твоя сущность. Я только импульс сбежать от того, что неприятно. Ты можешь услышать меня и всё равно выбрать иначе.',
-    direct:'Сначала скажи, от чего ты хочешь избавиться: от чувства, от ситуации или от последствий своего решения?',
-    question:'Мой любимый ответ — «забей». Но ты пришёл не за этим. Что будет, если ты не убежишь от вопроса?',
-    open:'Ты написал: «'+extract(q)+'». Я бы предпочёл немедленно сменить тему. Но, похоже, это как раз то место, откуда ты пытаешься уйти. Что за этим стоит?'
-   },
-   judge:{
-    guilt:'Конкретно. Что произошло, кому это причинило вред и что можно исправить? Я не принимаю формулировку «я весь плохой»: она ничего не объясняет и ничего не чинит.',
-    escape:'Я фиксирую не желание облегчения, а цену способа. Что это тебе даёт сразу, что забирает позже и где проходит твоя граница?',
-    lonely:'Факт: ты чувствуешь себя одиноко. Вывод «я никому не нужен» пока не доказан. Какие реальные события заставили тебя так решить?',
-    love:'Не додумывай за другого. Отдели то, что человек действительно сказал или сделал, от того, что ты прочитал между строк.',
-    anger:'Злость — сигнал, не оправдание. Какую границу нарушили? И какой ответ не создаст ещё одну проблему?',
-    fear:'Назови вероятность и доказательства. Не превращай возможность в неизбежность только потому, что она пугает.',
-    control:'Кто именно ограничивает твой выбор, каким действием и что ты можешь изменить сам? Без этих деталей слово «система» слишком удобно.',
-    empty:'«Ничего не имеет смысла» — широкое утверждение. Назови три вещи, которые раньше имели значение, и что с ними изменилось.',
-    thoughts:'Сколько это продолжается, как влияет на сон и повседневность? Я не ставлю диагнозы, но игнорировать устойчивое ухудшение тоже неразумно.',
-    future:'Цель должна быть проверяемой. Что можно сделать за ближайшие сутки, чтобы приблизиться к ней на один сантиметр?',
-    identity:'Я не вынесу вердикт о тебе по одному сообщению. Дай пример поступка или повторяющейся ситуации — разберём поведение, а не навесим ярлык.',
-    direct:'Сформулируй задачу одним предложением. Потом перечислим варианты и цену каждого. Решение останется за тобой.',
-    question:'Недостаточно данных. Какой факт я должен знать, чтобы не выдумывать ответ?',
-    open:'Тезис принят: «'+extract(q)+'». Теперь доказательства. Что ты видел или слышал сам, а что предполагаешь?'
-   },
-   silence:{
-    guilt:'Не надо сейчас судить всю свою жизнь. Один поступок, один возможный способ исправить, один следующий шаг. Начнём с первого?',
-    escape:'Я понимаю желание выключить шум. Но давай не делать ничего необратимого ради короткой паузы. Что поможет тебе спокойно пережить ближайшие десять минут?',
-    lonely:'Не нужно изображать, что тебе никто не нужен. Назови одного человека, рядом с которым не приходится играть роль.',
-    love:'Иногда достаточно сказать: «мне важно, что между нами происходит». Без тестов, угроз и угадывания мыслей.',
-    anger:'Не отвечай на пике. Отойди от конфликта, дай телу остыть, потом реши, что именно нужно сказать.',
-    fear:'Посмотри вокруг и назови одну вещь, которая точно происходит сейчас, а не в воображаемом будущем. Потом разберём страх по частям.',
-    control:'Выбери одну маленькую вещь, которую сегодня решишь сам. Не ради протеста — ради себя.',
-    empty:'Не требуй от себя сейчас почувствовать весь спектр эмоций. Достаточно заметить, что с тобой происходит, и не оставаться с этим в одиночку.',
-    thoughts:'Сейчас не нужно побеждать все мысли. Снизь нагрузку: вода, свет, спокойное место, немного отдыха. Если это не отпускает, стоит обратиться за живой поддержкой.',
-    future:'Не надо строить всю жизнь ночью. Что будет самым небольшим полезным действием завтра?',
-    identity:'Ты не обязан сегодня окончательно понять, кто ты. Можно просто быть человеком, который пока разбирается.',
-    direct:'Давай медленно. Что сейчас самое тяжёлое — и что может сделать следующие полчаса чуть безопаснее?',
-    question:'Я отвечу, но не хочу угадывать. Расскажи, что произошло непосредственно перед этим вопросом.',
-    open:'Я услышала: «'+extract(q)+'». Давай оставим это здесь на секунду. Что ты почувствовал, когда написал эту фразу?'
-   }
-  };
-  let reply=lines[id][topic];
-  if(prev.length&&topic===prev[prev.length-1].topic)reply+=' Ты снова возвращаешься к этой теме. Похоже, прошлый ответ не попал в главное. Что я упустил?';
-  if(prev.length>=2&&prev[prev.length-1].topic!==topic)reply+=' Я помню, что до этого мы говорили о «'+extract(prev[prev.length-1].q)+'». Это связано или ты сознательно сменил тему?';
-  return reply;
+}
+function smooth(v){return v*v*(3-2*v)}
+function frame(now){
+ const elapsed=(now-start)/1000,cycle=(elapsed%9)/9;
+ const wave=cycle<.5?smooth(cycle*2):smooth((1-cycle)*2);
+ const bloom=.075+.925*wave;
+ ctx.fillStyle='rgba(2,1,2,.34)';ctx.fillRect(0,0,w,h);
+ const cx=w/2,cy=h/2,unit=Math.min(w,h)*.43;
+ const rotation=elapsed*.045;
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i],a=p.a+rotation+Math.sin(elapsed*.55+p.tw)*.012;
+  const edge=radiusAt(a);
+  const r=(.025+p.rad*edge*bloom)*unit;
+  const drift=Math.sin(elapsed*.8+p.phase)*(.7+2.4*bloom);
+  const x=cx+Math.cos(a)*r+Math.cos(a+Math.PI/2)*drift;
+  const y=cy+Math.sin(a)*r+Math.sin(a+Math.PI/2)*drift;
+  const alpha=(.27+.62*(.5+.5*Math.sin(elapsed*1.7+p.tw)))*Math.min(1,bloom*2);
+  const hot=(Math.sin(p.a*3+elapsed*.7)+1)/2;
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=hot>.78?'#ffd0e3':hot>.45?'#ff4e9a':'#a91458';
+  ctx.shadowColor='#ff167b';ctx.shadowBlur=2.5+4*hot;
+  ctx.font=(p.size*(.8+.35*bloom)).toFixed(1)+'px ui-monospace,monospace';
+  ctx.fillText(p.word,x,y);
  }
- let selected='mask',turn=0;
- function add(who,msg){const d=document.createElement('div');d.className='shadow-line';const b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(msg));log.append(d);log.scrollTop=log.scrollHeight}
- function choose(id){selected=id;tabs.forEach(t=>t.classList.toggle('active',t.dataset.shadow===id));name.textContent=beings[id].name;voice.textContent='«'+beings[id].line.replace(/^«|»$/g,'')+'»'}
- tabs.forEach(t=>t.addEventListener('click',()=>choose(t.dataset.shadow)));
- open.addEventListener('click',()=>{panel.classList.add('open');choose('mask');});
- close.addEventListener('click',()=>panel.classList.remove('open'));
- panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});
- form.addEventListener('submit',async e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';add('ТЫ',q);voice.textContent='Голос собирает мысль…';const prior=aiHistory.slice(-8);try{const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'eye',voice:beings[selected].name+' — '+beings[selected].style,text:q,history:prior,pollinationsToken:sessionStorage.getItem('tixoPollinationsToken')||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Связь потеряна');const reply=String(data.reply||'').trim();aiHistory.push({role:'user',content:q},{role:'assistant',content:reply});if(aiHistory.length>20)aiHistory.splice(0,aiHistory.length-20);add(beings[selected].name,reply);voice.textContent='«'+reply+'»';}catch(err){voice.textContent=err.message||'СВЯЗЬ ПОТЕРЯНА.';add('СИСТЕМА',voice.textContent);}});
- add('СИСТЕМА','У каждого голоса своя логика. История последних реплик доступна только в этой вкладке. Голоса используют ИИ. История диалога хранится только в памяти этой вкладки.');
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+ const core=unit*(.018+.035*bloom);
+ const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,core*5);
+ glow.addColorStop(0,'rgba(255,220,238,.95)');glow.addColorStop(.22,'rgba(255,55,143,.55)');glow.addColorStop(1,'rgba(255,0,100,0)');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,core*5,0,TAU);ctx.fill();
+ requestAnimationFrame(frame);
+}
+addEventListener('resize',resize,{passive:true});resize();requestAnimationFrame(frame);
 })();
 </script>
-
-<div class="court" id="court"><div class="court-card"><div class="court-head"><b>СУД // ДЕЛО 004</b><button class="court-close" id="courtClose">ЗАКРЫТЬ</button></div><p class="court-desc">Опиши конкретный поступок или ситуацию. Четыре голоса разберут мотив, последствия, ответственность и то, что ещё можно исправить. Судят поступок — не твою личность. Не выдумывай детали: чем честнее описание, тем полезнее разбор.</p><form class="court-form" id="courtForm"><textarea id="courtInput" maxlength="700" placeholder="Что произошло? Что ты сделал, чего хотел добиться и кто мог пострадать…"></textarea><button type="submit">РАЗОБРАТЬ ДЕЛО</button></form><div class="court-result" id="courtResult"></div><p class="court-desc">Это ИИ-разбор, а не объективный приговор. Текст отправляется на сервер для ответа; не вводи пароли и личные секреты.</p></div></div>
-<script>
-(()=>{const panel=document.getElementById('court'),open=document.getElementById('courtOpen'),close=document.getElementById('courtClose'),form=document.getElementById('courtForm'),input=document.getElementById('courtInput'),out=document.getElementById('courtResult');if(!panel||!open)return;
-open.addEventListener('click',()=>panel.classList.add('open'));close.addEventListener('click',()=>panel.classList.remove('open'));panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});
-function make(title,body){const el=document.createElement('section');el.className=title==='ПРЕДВАРИТЕЛЬНЫЙ ВЕРДИКТ'?'court-verdict':'court-voice';const b=document.createElement('b');b.textContent=title;const p=document.createElement('p');p.textContent=body;el.append(b,p);return el}
-form.addEventListener('submit',async e=>{e.preventDefault();const q=input.value.trim();if(!q)return;out.replaceChildren(make('СУД // АНАЛИЗ','Четыре голоса разбирают ситуацию…'));try{const response=await fetch('https://triada-tixo.onrender.com/api/eye',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'court',text:q,pollinationsToken:sessionStorage.getItem('tixoPollinationsToken')||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Связь потеряна');const raw=String(data.reply||'');const labels=['БЕГЛЕЦ // МОТИВ','МАСКА // ПОСЛЕДСТВИЯ','СУДЬЯ // ОТВЕТСТВЕННОСТЬ','ТИШИНА // ИСПРАВЛЕНИЕ','ПРЕДВАРИТЕЛЬНЫЙ ВЕРДИКТ'];const parts=labels.map((label,i)=>{const start=raw.indexOf(label);if(start<0)return '';const end=labels.slice(i+1).map(x=>raw.indexOf(x,start+label.length)).filter(x=>x>=0).sort((a,b)=>a-b)[0]??raw.length;return raw.slice(start+label.length,end).replace(/^\s*[:—-]?\s*/,'').trim()});out.replaceChildren(...labels.map((label,i)=>make(label,parts[i]||'Модель не вернула этот раздел.')));}catch(err){out.replaceChildren(make('СВЯЗЬ ПОТЕРЯНА',err.message||'Попробуй позже.'));}});
-})();
-</script>
-<script>
-(()=> {
- const style=document.createElement('style');
- style.textContent=`
- #brainConnect{position:fixed;right:14px;bottom:18px;z-index:9998;border:1px solid #777;background:#090909;color:#eee;padding:10px 13px;border-radius:22px;font:11px/1.2 monospace;letter-spacing:1px;opacity:.88}
- #brainPanel{position:fixed;inset:auto 12px 68px 12px;z-index:9999;max-width:430px;margin:auto;background:#080808;border:1px solid #777;color:#eee;padding:18px;border-radius:10px;font:13px/1.5 monospace;box-shadow:0 12px 45px #000;display:none}
- #brainPanel.open{display:block}#brainPanel a{color:#fff;text-decoration:underline}#brainPanel button{background:#eee;color:#080808;border:0;padding:9px 12px;margin:8px 8px 0 0;font:12px monospace}#brainCode{font-size:23px;letter-spacing:3px;margin:12px 0}#brainHint{color:#aaa;font-size:11px}
- `;
- document.head.append(style);
- const button=document.createElement('button');button.id='brainConnect';
- const panel=document.createElement('div');panel.id='brainPanel';
- panel.innerHTML='<b>СВЯЗЬ С МОЗГОМ</b><p id="brainStatus">Подключение через безопасное подтверждение. Ключи вручную вводить не придётся.</p><div id="brainCode"></div><p id="brainHint"></p><a id="brainLink" target="_blank" rel="noopener noreferrer" style="display:none">ОТКРЫТЬ СТРАНИЦУ ПОДТВЕРЖДЕНИЯ</a><div><button id="brainClose">ЗАКРЫТЬ</button><button id="brainReset" style="display:none">ОТКЛЮЧИТЬ</button></div>';
- document.body.append(button,panel);
- const status=panel.querySelector('#brainStatus'),code=panel.querySelector('#brainCode'),hint=panel.querySelector('#brainHint'),link=panel.querySelector('#brainLink'),close=panel.querySelector('#brainClose'),reset=panel.querySelector('#brainReset');
- let polling=false;
- function refresh(){const connected=!!sessionStorage.getItem('tixoPollinationsToken');button.textContent=connected?'МОЗГ ПОДКЛЮЧЁН':'ПОДКЛЮЧИТЬ МОЗГ';reset.style.display=connected?'inline-block':'none';}
- refresh();
- close.onclick=()=>panel.classList.remove('open');
- reset.onclick=()=>{sessionStorage.removeItem('tixoPollinationsToken');status.textContent='Подключение отключено на этой вкладке.';code.textContent='';hint.textContent='';link.style.display='none';refresh();};
- button.onclick=async()=>{
-  panel.classList.add('open');
-  if(sessionStorage.getItem('tixoPollinationsToken')){status.textContent='Подключение активно в этой вкладке. Для ИИ используются только бесплатные текстовые модели, если они доступны.';return;}
-  if(polling)return;
-  polling=true;button.disabled=true;status.textContent='Создаю безопасный запрос на подключение…';code.textContent='';hint.textContent='';link.style.display='none';
-  try{
-   const r=await fetch('https://triada-tixo.onrender.com/api/pollinations/device/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-   const d=await r.json();if(!r.ok)throw new Error(d.error||'Не удалось начать подключение');
-   status.textContent='Открой страницу подтверждения и войди через GitHub, если попросит. Проверь условия и лимит перед согласием.';
-   code.textContent=d.userCode||'';
-   hint.textContent='Лимит ключа: до $0.25, срок — 7 дней. Запросы будут идти только к бесплатным моделям; если бесплатный баланс недоступен, подключение не заработает. Код действует около '+Math.ceil(d.expiresIn/60)+' минут.';
-   link.href=d.verificationUri;link.style.display='inline-block';
-   const started=Date.now();let delay=Math.max(5000,(d.interval||5)*1000);
-   while(Date.now()-started<Math.min(1800000,(d.expiresIn||1800)*1000)){
-    await new Promise(resolve=>setTimeout(resolve,delay));
-    const p=await fetch('https://triada-tixo.onrender.com/api/pollinations/device/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:d.sessionId})});
-    const result=await p.json();if(!p.ok)throw new Error(result.error||'Подключение не завершено');
-    if(result.authorized&&result.accessToken){sessionStorage.setItem('tixoPollinationsToken',result.accessToken);status.textContent='МОЗГ ПОДКЛЮЧЁН. Теперь можно закрыть это окно и написать Глазу.';code.textContent='ГОТОВО';hint.textContent='Ключ хранится только в памяти этой вкладки и не записывается в сайт или репозиторий.';link.style.display='none';refresh();return;}
-    delay=Math.max(5000,(result.interval||d.interval||5)*1000);
-   }
-   throw new Error('Время подтверждения истекло. Попробуй подключить ещё раз.');
-  }catch(e){status.textContent=e.message||'Ошибка подключения';}
-  finally{polling=false;button.disabled=false;refresh();}
- };
-})();
-</script>
-</body></html>
-<!-- Render sync retry: 2026-12-29T18:07:37.049Z -->
+</body>
+</html>

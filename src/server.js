@@ -48,7 +48,7 @@ function requireAuth(req, res, next) {
   if (!accessSecret || accessSecret.length < 32) {
     return res.status(503).json({ error: "Владелец ещё не настроил APP_ACCESS_TOKEN в Render. API временно закрыт." });
   }
-  const supplied = (req.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+  const supplied = (req.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!supplied || !safeEqual(supplied, makeSessionToken())) {
     return res.status(401).json({ error: "Нужен пароль доступа." });
   }

@@ -42,3 +42,41 @@ export async function askProvider(id, messages, temperature = 0.4) {
     return { id, name: p.label, model, content: normalized.trim() };
   } finally { clearTimeout(controller); }
 }
+
+export async function askPollinations(token, messages, temperature = 0.6) {
+  if (typeof token !== "string" || !token.startsWith("sk_")) {
+    throw new Error("Pollinations: подключение не подтверждено.");
+  }
+  const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    const catalogResponse = await fetch("https://gen.pollinations.ai/text/models?free=true", {
+      headers: { Authorization: "Bearer " + token }, signal: controller.signal
+    });
+    const catalogRaw = await catalogResponse.text();
+    let catalog;
+    try { catalog = JSON.parse(catalogRaw); } catch { catalog = null; }
+    if (!catalogResponse.ok) throw new Error("Pollinations: каталог моделей HTTP " + catalogResponse.status);
+    const entries = Array.isArray(catalog) ? catalog : Array.isArray(catalog?.data) ? catalog.data : Array.isArray(catalog?.models) ? catalog.models : [];
+    const model = entries.map(x => typeof x === "string" ? x : x?.id || x?.name || x?.model).find(Boolean);
+    if (!model) throw new Error("Pollinations: сейчас нет доступной бесплатной текстовой модели для этого аккаунта.");
+    const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+      method: "POST", headers,
+      body: JSON.stringify({ model, messages, temperature, max_tokens: 1200 }),
+      signal: controller.signal
+    });
+    const raw = await response.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch { data = { detail: raw.slice(0, 1000) }; }
+    if (!response.ok) {
+      const detail = data?.error?.message || data?.error || data?.message || data?.detail || response.statusText;
+      throw new Error("Pollinations: HTTP " + response.status + " — " + String(detail).slice(0, 500));
+    }
+    const content = data?.choices?.[0]?.message?.content;
+    const normalized = Array.isArray(content) ? content.map(x => typeof x === "string" ? x : x?.text || "").join("") : content;
+    if (typeof normalized !== "string" || !normalized.trim()) throw new Error("Pollinations: модель вернула пустой ответ.");
+    return { id: "pollinations", name: "Подключённая модель", model, content: normalized.trim() };
+  } finally { clearTimeout(timeout); }
+}
+

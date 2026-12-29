@@ -8,6 +8,19 @@ export function providerStatus() {
   return Object.entries(providers).map(([id, p]) => ({ id, name: p.label, role: p.role, configured: Boolean(process.env[p.key]), model: process.env[p.model] || p.defaultModel }));
 }
 
+function describeError(data, fallback) {
+  const err = data?.error;
+  if (typeof err === "string" && err.trim()) return err;
+  if (err && typeof err === "object") {
+    const message = err.message || err.detail || err.code;
+    if (message) return String(message);
+  }
+  if (typeof data?.message === "string" && data.message.trim()) return data.message;
+  if (typeof data?.detail === "string" && data.detail.trim()) return data.detail;
+  const serialized = JSON.stringify(data);
+  return serialized && serialized !== "{}" ? serialized.slice(0, 1200) : fallback;
+}
+
 export async function askProvider(id, messages, temperature = 0.4) {
   const p = providers[id];
   if (!p) throw new Error("Unknown provider: " + id);
@@ -19,10 +32,13 @@ export async function askProvider(id, messages, temperature = 0.4) {
   const timeout = setTimeout(() => controller.abort(), 90000);
   try {
     const response = await fetch(base + "/chat/completions", { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ model, messages, temperature, max_tokens: 1800 }), signal: controller.signal });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(p.label + ": HTTP " + response.status + " — " + (data?.error?.message || data?.message || response.statusText));
+    const raw = await response.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch { data = { detail: raw.slice(0, 1200) }; }
+    if (!response.ok) throw new Error(p.label + ": HTTP " + response.status + " — " + describeError(data, response.statusText));
     const content = data?.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || !content.trim()) throw new Error(p.label + ": пустой ответ");
-    return { id, name: p.label, model, content: content.trim() };
-  } finally { clearTimeout(timeout); }
+    const normalized = Array.isArray(content) ? content.map(part => typeof part === "string" ? part : part?.text || "").join("") : content;
+    if (typeof normalized !== "string" || !normalized.trim()) throw new Error(p.label + ": пустой или неподдерживаемый ответ API");
+    return { id, name: p.label, model, content: normalized.trim() };
+  } finally { clearTimeout(controller); }
 }

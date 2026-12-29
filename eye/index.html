@@ -16,14 +16,13 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 <script>
 (()=>{
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d',{alpha:false});
-let w=0,h=0,dpr=1,last=0,letters=[];
+let w=0,h=0,dpr=1,letters=[];
 const TAU=Math.PI*2;
 const words=['LOVE','ALWAYS','YOU','KISS','HONEY','DEAR','HEART','MINE','SOUL','HUG','SWEET','FOREVER','DARLING','WARMTH','CHERISH','BELOVED','TOGETHER','CLOSE','TRUST','HOME'];
 let seed=71;
 const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 function catPath(){
  const p=new Path2D();
- // One continuous, rounded sitting-cat silhouette with pointed ears and curled tail.
  p.moveTo(-.52,.83);
  p.bezierCurveTo(-.67,.66,-.65,.34,-.53,.14);
  p.bezierCurveTo(-.64,-.03,-.72,-.29,-.68,-.58);
@@ -34,22 +33,15 @@ function catPath(){
  p.bezierCurveTo(.66,.34,.67,.65,.52,.83);
  p.bezierCurveTo(.31,.98,-.31,.98,-.52,.83);
  p.closePath();
- // Tail curling up on the right, thick rounded stroke.
- p.moveTo(.43,.69);
- p.bezierCurveTo(.88,.9,.98,.53,.78,.39);
- p.bezierCurveTo(.66,.3,.57,.42,.67,.5);
  return p;
 }
-function inside(x,y,path){return ctx.isPointInPath(path,x,y);}
 function build(){
  letters=[];seed=71;
  const path=catPath();
- const step=.037;
- for(let y=-.56;y<.96;y+=step){
-  for(let x=-.76;x<.96;x+=step*.82){
-   if(!inside(x,y,path))continue;
-   const word=words[Math.floor(rand()*words.length)];
-   letters.push({x,y,word,size:7.5+rand()*2.6,tone:rand(),phase:rand()*TAU,delay:rand()*.45});
+ for(let y=-.56;y<.96;y+=.034){
+  for(let x=-.76;x<.96;x+=.029){
+   if(!ctx.isPointInPath(path,x,y))continue;
+   letters.push({x,y,word:words[Math.floor(rand()*words.length)],size:8+rand()*3,tone:rand(),phase:rand()*TAU,delay:rand()*.45});
   }
  }
 }
@@ -60,37 +52,30 @@ function resize(){
 }
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function frame(now){
- if(!last)last=now;
  const t=(now%9000)/9000;
  const reveal=t<.18?ease(t/.18):t<.78?1:1-ease((t-.78)/.22);
  ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  const unit=Math.min(w,h)*.43;
- const cx=w/2,cy=h/2+unit*.02;
- ctx.save();ctx.translate(cx,cy);ctx.scale(unit,unit);
- // Soft monochrome aura, restrained so the text remains crisp.
+ ctx.save();ctx.translate(w/2,h/2+unit*.02);ctx.scale(unit,unit);
  const halo=ctx.createRadialGradient(0,.12,0,0,.12,1.05);
- halo.addColorStop(0,'rgba(255,255,255,.09)');halo.addColorStop(1,'rgba(255,255,255,0)');
+ halo.addColorStop(0,'rgba(255,255,255,.07)');halo.addColorStop(1,'rgba(255,255,255,0)');
  ctx.fillStyle=halo;ctx.fillRect(-1.1,-1.1,2.2,2.2);
  for(const a of letters){
   const local=Math.max(0,Math.min(1,(reveal-a.delay*.18)/.82));
   if(local<=0)continue;
-  const settle=ease(local);
-  const scatter=(1-settle);
-  const driftX=Math.sin(now*.00045+a.phase)*.012*settle;
-  const driftY=Math.cos(now*.0005+a.phase)*.008*settle;
-  const x=a.x+driftX+Math.sin(a.phase*3)*scatter*.3;
-  const y=a.y+driftY-Math.cos(a.phase*2)*scatter*.42;
-  ctx.globalAlpha=(.55+a.tone*.42)*settle;
-  ctx.fillStyle=a.tone>.78?'#ffffff':a.tone>.38?'#d9d9d9':'#929292';
-  ctx.font='600 '+a.size+'px Georgia,serif';
+  const settle=ease(local),scatter=1-settle;
+  const x=a.x+Math.sin(now*.00045+a.phase)*.008*settle+Math.sin(a.phase*3)*scatter*.3;
+  const y=a.y+Math.cos(now*.0005+a.phase)*.006*settle-Math.cos(a.phase*2)*scatter*.42;
+  ctx.globalAlpha=(.62+a.tone*.35)*settle;
+  ctx.fillStyle=a.tone>.78?'#fff':a.tone>.38?'#d9d9d9':'#999';
+  // Divide by the world scale so letters stay a readable 8–11 screen pixels.
+  ctx.font='600 '+(a.size/unit)+'px Georgia,serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(a.word,x,y);
  }
  ctx.globalAlpha=1;
- // Tiny white eyes and nose emerge from the word texture.
- const faceAlpha=Math.max(0,(reveal-.48)/.25);
- ctx.globalAlpha=faceAlpha*.9;
- ctx.fillStyle='#fff';
+ const faceAlpha=Math.max(0,Math.min(1,(reveal-.48)/.25));
+ ctx.globalAlpha=faceAlpha*.9;ctx.fillStyle='#fff';
  ctx.beginPath();ctx.ellipse(-.18,-.02,.022,.035,0,0,TAU);ctx.ellipse(.18,-.02,.022,.035,0,0,TAU);ctx.fill();
  ctx.beginPath();ctx.moveTo(-.035,.09);ctx.lineTo(.035,.09);ctx.lineTo(0,.12);ctx.closePath();ctx.fill();
  ctx.globalAlpha=1;ctx.restore();

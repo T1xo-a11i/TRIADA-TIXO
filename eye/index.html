@@ -35,19 +35,19 @@ body{background:radial-gradient(ellipse at 50% 43%,#202020 0,#090909 42%,#000 82
 const lines=['ТЫ ВЕРНУЛСЯ. СЦЕНА ПРОДОЛЖАЕТСЯ.','ЗДЕСЬ НЕТ НИЧЕГО, ЧЕГО ТЫ НЕ ВЫБРАЛ УВИДЕТЬ.','У КАЖДОГО ОТРАЖЕНИЯ ЕСТЬ СЛЕПАЯ ЗОНА.','НЕ ВСЯКАЯ ТИШИНА ОЗНАЧАЕТ ПОКОЙ.','ЗАПОМНИ ЭТОТ МОМЕНТ. ОН УЖЕ СТАЛ ПРОШЛЫМ.','ПОПРОБУЙ НЕ МОРГАТЬ. ШУЧУ. НАВЕРНОЕ.','СЛЕДУЮЩАЯ СТРОКА БУДЕТ ХУЖЕ.','ТЫ МОЖЕШЬ ЗАКРЫТЬ СТРАНИЦУ. ЭТО ВСЕГО ЛИШЬ САЙТ.','ПОД ПОВЕРХНОСТЬЮ ВСЕГДА ЕСТЬ ЕЩЁ ОДИН СЛОЙ.','НЕ КАЖДОЕ МОЛЧАНИЕ — ОТВЕТ.','Я СОБРАН ИЗ ПИКСЕЛЕЙ, НО СЦЕНА УМЕЕТ ЖДАТЬ.','ОТРАЖЕНИЕ НЕ ОБЯЗАНО БЫТЬ ПОХОЖИМ.','ЭТОТ ГЛАЗ НЕ ВИДИТ ТЕБЯ. ОН РЕАГИРУЕТ НА КАСАНИЯ.','СЛУЧАЙНОСТЬ — ХОРОШИЙ СПОСОБ НАПУГАТЬ.','ТЫ МОЖЕШЬ ОТВЕСТИ ВЗГЛЯД. СЦЕНА ОСТАНЕТСЯ.','КОНЕЦ — ЭТО ТОЖЕ ЧАСТЬ ИСТОРИИ.'];
 const glyph=['Я ЗНАЮ','НЕ ВРИ','Я ПОМНЮ','ПОСМОТРИ','НЕ СКРЫТЬСЯ','ТЫ ЗДЕСЬ','МАСКА','ТИШЕ','НЕ МОРГАЙ','Я ВИЖУ'];const signals=['СИГНАЛ ИЗНУТРИ ТЕБЯ.','ТЫ НЕ СЛУЧАЙНО НАШЁЛ ЭТУ СТРАНИЦУ.','ЗАПИСЬ 003: ОБЪЕКТ СНОВА СМОТРИТ В ОТВЕТ.','КТО-ТО СТОИТ ЗА ТОБОЙ. НЕТ. ЭТО ОТРАЖЕНИЕ.','Я НЕ В ТВОЁМ ТЕЛЕФОНЕ. Я В ТВОЁМ ВНИМАНИИ.','СЕАНС НЕ ЗАВЕРШЁН. ТЫ ПРОСТО ПЕРЕСТАЛ СМОТРЕТЬ.'];
 function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
-const forms=[
- {name:'ГЛАЗ',draw:drawEye},{name:'КОТЁНОК',draw:drawKitten},{name:'МОТЫЛЁК',draw:drawMoth},
- {name:'ЧЕРЕП',draw:drawSkull},{name:'ВОРОН',draw:drawRaven},{name:'ОЛЕНЬ',draw:drawDeer},{name:'МАСКА',draw:drawMask}
-];
+const forms=[{name:'ГЛАЗ',draw:drawEye}];
 let formIndex=0,oldForm=0,formChanged=Date.now();
 const shapeLabel=document.getElementById('shapeLabel');
-function changeForm(next=(formIndex+1)%forms.length){
- oldForm=formIndex;formIndex=(next+forms.length)%forms.length;formChanged=Date.now();
- if(shapeLabel)shapeLabel.textContent='ФОРМА '+String(formIndex+1).padStart(2,'0')+' // '+forms[formIndex].name;
-}
+function changeForm(){formIndex=0;oldForm=0;formChanged=Date.now();if(shapeLabel)shapeLabel.textContent='ФОРМА 01 // ГЛАЗ';}
 function drawEye(){
- g.beginPath();g.moveTo(-190,0);g.bezierCurveTo(-105,-105,105,-105,190,0);g.bezierCurveTo(95,105,-95,105,-190,0);g.fillStyle='#eee';g.fill();
+ const eyePath=()=>{g.beginPath();g.moveTo(-190,0);g.bezierCurveTo(-105,-105,105,-105,190,0);g.bezierCurveTo(95,105,-95,105,-190,0);g.closePath()};
+ eyePath();g.fillStyle='#eee';g.fill();
+ g.save();eyePath();g.clip();g.fillStyle='#080808';g.font='bold 10px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';
+ const words=['Я ЗНАЮ. Я ВСЁ ЕЩЁ ПОМНЮ.','ТЫ МОЖЕШЬ ВРАТЬ ИМ. НЕ ТРАТЬ СИЛЫ НА СЕБЯ.','ТЫ НЕ СЛОЖНЫЙ ДЛЯ ПОНИМАНИЯ. ТЫ СЛОЖНЫЙ ДЛЯ ДОСТУПА.','Я ЗНАЮ ТУ ЧАСТЬ ТЕБЯ, КОТОРУЮ ТЫ НЕ ПОКАЗЫВАЕШЬ.','НЕ ВСЯКАЯ ТИШИНА ОЗНАЧАЕТ ПОКОЙ.'];
+ for(let row=-4;row<=4;row++){const phrase=words[(Math.abs(row)+Math.floor(t*.22))%words.length];g.fillText(phrase,0,row*22+Math.sin(t+row)*3,350)}
+ g.restore();
  g.beginPath();g.ellipse(0,0,66,79,0,0,Math.PI*2);g.fillStyle='#050505';g.fill();
+ g.save();g.beginPath();g.ellipse(0,0,66,79,0,0,Math.PI*2);g.clip();g.fillStyle='#eee';g.font='bold 8px ui-monospace,monospace';g.textAlign='center';g.fillText('Я ЗНАЮ',0,-8);g.fillText('ТЫ ЗДЕСЬ',0,8);g.restore();
  g.beginPath();g.ellipse(0,0,24,61,0,0,Math.PI*2);g.fillStyle='#eee';g.fill();
  g.beginPath();g.arc(-12,-27,9,0,Math.PI*2);g.fillStyle='#050505';g.fill();
 }
@@ -130,7 +130,7 @@ function move(e){mx=e.clientX/w;my=e.clientY/h;lastInput=Date.now()}addEventList
 setInterval(()=>{if(Date.now()-lastInput<1900)return;gazeTick++;const spread=gazeTick%4===0?.34:.22;mx=Math.max(.18,Math.min(.82,.5+(Math.random()-.5)*spread*2));my=Math.max(.28,Math.min(.72,.5+(Math.random()-.5)*spread));if(Math.random()<.22)blink=.9;if(Math.random()<.14){mx=Math.max(.16,Math.min(.84,mx+(Math.random()-.5)*.28));my=Math.max(.24,Math.min(.76,my+(Math.random()-.5)*.2));}} ,2100);
 let holdTimer=null,longPressed=false;
 mid.addEventListener('pointerdown',e=>{move(e);longPressed=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{longPressed=true;react('ТЫ УДЕРЖИВАЛ КАСАНИЕ. АРХИВ ОТКРЫТ.',1.35);archive.classList.add('open')},720);});
-function endTouch(){clearTimeout(holdTimer);if(longPressed)return;changeForm();react('ФОРМА ИЗМЕНИЛАСЬ.',.8);const now=Date.now();if(now-lastTap<650)taps++;else taps=1;lastTap=now;if(taps>=3){taps=0;react('ТЫ НАШЁЛ СЛОЙ ПОД ОБОЛОЧКОЙ.',1.5);p.textContent='ОДНА ФОРМА СМЕНИЛА ДРУГУЮ. НИ ОДНА НЕ ОСТАЛАСЬ НАВСЕГДА.';}}
+function endTouch(){clearTimeout(holdTimer);if(longPressed)return;react('Я ЗАМЕТИЛ КАСАНИЕ.',.8);const now=Date.now();if(now-lastTap<650)taps++;else taps=1;lastTap=now;if(taps>=3){taps=0;react('ТЫ НАШЁЛ СЛОЙ ПОД ОБОЛОЧКОЙ.',1.5);p.textContent='Я ЗНАЮ ТУ ЧАСТЬ ТЕБЯ, КОТОРУЮ ТЫ НЕ ПОКАЗЫВАЕШЬ.';}}
 mid.addEventListener('pointerup',endTouch);mid.addEventListener('pointercancel',()=>clearTimeout(holdTimer));mid.addEventListener('pointerleave',()=>clearTimeout(holdTimer));
 ask.addEventListener('submit',async e=>{e.preventDefault();const s=lie.value.trim();if(!s)return;lie.value='';hint.textContent='НАБЛЮДАТЕЛЬ ОБРАБАТЫВАЕТ ОТВЕТ…';react('…',.35);try{const reply=await answer(s);react(reply,1.15);hint.textContent='КОНТЕКСТ ДИАЛОГА СОХРАНЯЕТСЯ В ЭТОЙ ВКЛАДКЕ.'}catch(err){react(err.message||'СВЯЗЬ ПОТЕРЯНА.',.8);hint.textContent='ПОПРОБУЙ ЕЩЁ РАЗ ЧУТЬ ПОЗЖЕ.'}});
 sound.addEventListener('click',()=>{soundOn=!soundOn;sound.textContent='ЗВУК: '+(soundOn?'ВКЛ':'ВЫКЛ');if(soundOn){const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();if(audio.state==='suspended')audio.resume();if(!osc){osc=audio.createOscillator();gain=audio.createGain();osc.type='sawtooth';osc.frequency.value=44;gain.gain.value=.001;osc.connect(gain);gain.connect(audio.destination);osc.start()}gain.gain.setTargetAtTime(.025,audio.currentTime,.5)}}else if(gain&&audio)gain.gain.setTargetAtTime(.001,audio.currentTime,.2)});

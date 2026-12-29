@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { runTriada } from "./orchestrator.js";
-import { providerStatus, askProvider } from "./providers.js";
+import { providerStatus, askProvider, askPollinations } from "./providers.js";
 import { initDatabase, databaseReady, saveJob, listSavedJobs, getSavedJob } from "./database.js";
 
 const app = express();
@@ -66,6 +66,54 @@ function rateLimit(map, key, limit, windowMs) {
 }
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "TRIADA TIXO", persistentHistory: databaseReady() }));
 const eyeWindows = new Map();
+const pollinationsDevices = new Map();
+app.post("/api/pollinations/device/start", async (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  if (!rateLimit(pollinationsDevices, "start:" + ip, 3, 60 * 60 * 1000)) {
+    return res.status(429).json({ error: "Слишком много попыток подключения. Попробуй позже." });
+  }
+  try {
+    const response = await fetch("https://enter.pollinations.ai/api/device/code", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scope: "usage", models: "text", budget: 0.25, expiry: 7 })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.device_code) {
+      return res.status(503).json({ error: "Не удалось начать безопасное подключение: " + (data.error_description || data.error || response.status) });
+    }
+    const sessionId = randomUUID();
+    pollinationsDevices.set(sessionId, { deviceCode: data.device_code, expiresAt: Date.now() + Number(data.expires_in || 1800) * 1000, interval: Math.max(5, Number(data.interval || 5)) });
+    res.json({ sessionId, verificationUri: data.verification_uri_complete || data.verification_uri || "https://enter.pollinations.ai/device", userCode: data.user_code || "", expiresIn: Number(data.expires_in || 1800), interval: Math.max(5, Number(data.interval || 5)) });
+  } catch (error) {
+    res.status(503).json({ error: "Сервис подключения сейчас недоступен: " + error.message });
+  }
+});
+app.post("/api/pollinations/device/poll", async (req, res) => {
+  const sessionId = typeof req.body?.sessionId === "string" ? req.body.sessionId : "";
+  const pending = pollinationsDevices.get(sessionId);
+  if (!pending || pending.expiresAt < Date.now()) {
+    pollinationsDevices.delete(sessionId);
+    return res.status(410).json({ error: "Код подключения истёк. Начни подключение заново." });
+  }
+  try {
+    const response = await fetch("https://enter.pollinations.ai/api/device/token", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device_code: pending.deviceCode })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && typeof data.access_token === "string" && data.access_token.startsWith("sk_")) {
+      pollinationsDevices.delete(sessionId);
+      return res.json({ authorized: true, accessToken: data.access_token, expiresIn: Number(data.expires_in || 604800) });
+    }
+    if (data.error === "authorization_pending" || data.error === "slow_down") {
+      return res.json({ authorized: false, interval: data.error === "slow_down" ? pending.interval + 5 : pending.interval });
+    }
+    if (data.error) return res.status(400).json({ error: "Подключение не завершено: " + String(data.error_description || data.error) });
+    res.json({ authorized: false, interval: pending.interval });
+  } catch (error) {
+    res.status(503).json({ error: "Не удалось проверить подключение: " + error.message });
+  }
+});
 app.post("/api/eye", async (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown";
   if (!rateLimit(eyeWindows, ip, 12, 10 * 60 * 1000)) return res.status(429).json({ error: "Слишком много сообщений. Дай Глазу немного тишины и попробуй позже." });
@@ -83,9 +131,15 @@ app.post("/api/eye", async (req, res) => {
     const messages = [{ role: "system", content: system }, ...history, { role: "user", content: text }];
     const order = ["chatgpt", "grok", "deepseek"];
     const configured = providerStatus().filter(p => p.configured).map(p => p.id);
+    const pollinationsToken = typeof req.body?.pollinationsToken === "string" ? req.body.pollinationsToken.slice(0, 512) : "";
     let result;
     const failures = [];
+    if (pollinationsToken) {
+      try { result = await askPollinations(pollinationsToken, messages, mode === "court" ? 0.25 : 0.65); }
+      catch (error) { failures.push(error.message); }
+    }
     for (const id of order.filter(id => configured.includes(id))) {
+      if (result) break;
       try {
         result = await askProvider(id, messages, mode === "court" ? 0.25 : 0.72);
         break;

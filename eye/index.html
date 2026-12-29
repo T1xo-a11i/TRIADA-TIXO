@@ -27,14 +27,14 @@ function resize(){
  ctx.setTransform(dpr,0,0,dpr,0,0);build();
 }
 function radiusAt(a){
- const petal=Math.pow(Math.max(0,Math.cos(6*a)),1.15);
- return .13+.87*petal;
+ const lobes=(1+Math.cos(8*a))/2;
+ return .38+.62*Math.pow(lobes,.72);
 }
 function build(){
- particles=[];const count=Math.max(2100,Math.min(5200,Math.floor(w*h/155)));
+ particles=[];const count=Math.max(2800,Math.min(6200,Math.floor(w*h/130)));
  for(let i=0;i<count;i++){
   const a=Math.random()*TAU,rad=Math.sqrt(Math.random());
-  particles.push({a,rad,word:words[i%words.length],phase:Math.random()*TAU,size:.65+Math.random()*1.25,tw:Math.random()*TAU});
+  particles.push({a,rad,word:words[i%words.length],phase:Math.random()*TAU,size:.7+Math.random()*1.35,tw:Math.random()*TAU});
  }
 }
 function smooth(v){return v*v*(3-2*v)}

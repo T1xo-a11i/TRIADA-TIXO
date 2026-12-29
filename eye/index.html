@@ -7,46 +7,44 @@
 <title>Little love</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
 </style>
 </head>
 <body>
-<canvas id="art" aria-label="A kitten silhouette made from words about love"></canvas>
+<canvas id="art" aria-label="Котёнок из слов о любви. Нажми, чтобы погладить."></canvas>
 <script>
 (()=>{
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas'),mctx=mask.getContext('2d',{willReadFrequently:true});
-let w=0,h=0,dpr=1,items=[];
+let w=0,h=0,dpr=1,items=[],petUntil=0,petCount=0,hearts=[];
 const TAU=Math.PI*2;
 const words=['LOVE','KISS','MINE','YOU','SOUL','HUG','DEAR','SWEET','ALWAYS','HOME','HEART','XOXO','FOREVER','BELOVED'];
+const replies=['мррр…','ещё немного','вот так хорошо','*довольно жмурится*','я тебя тоже'];
+let reply='',replyAt=0;
 let seed=71;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 function catPath(){
  const p=new Path2D();
  p.moveTo(-.57,.82);
  p.bezierCurveTo(-.72,.66,-.72,.25,-.58,-.06);
  p.lineTo(-.76,-.72);p.quadraticCurveTo(-.77,-.81,-.68,-.77);
- p.lineTo(-.25,-.53);
- p.quadraticCurveTo(0,-.65,.25,-.53);
+ p.lineTo(-.25,-.53);p.quadraticCurveTo(0,-.65,.25,-.53);
  p.lineTo(.68,-.77);p.quadraticCurveTo(.77,-.81,.76,-.72);
  p.lineTo(.58,-.06);
  p.bezierCurveTo(.72,.25,.72,.66,.57,.82);
  p.quadraticCurveTo(0,1.02,-.57,.82);p.closePath();
  return p;
 }
+const cat=catPath();
 function build(){
- items=[];seed=71;
- mask.width=600;mask.height=600;
+ items=[];seed=71;mask.width=600;mask.height=600;
  mctx.setTransform(260,0,0,260,300,250);
- mctx.clearRect(-2,-2,3,3);
- mctx.fillStyle='#fff';mctx.fill(catPath());
+ mctx.clearRect(-2,-2,3,3);mctx.fillStyle='#fff';mctx.fill(cat);
  mctx.setTransform(1,0,0,1,0,0);
  const pixels=mctx.getImageData(0,0,600,600).data;
- for(let y=-.69;y<=.94;y+=.105){
-  for(let x=-.70;x<=.70;x+=.115){
-   const px=Math.round(300+x*260),py=Math.round(250+y*260);
-   if(px<0||py<0||px>=600||py>=600||pixels[(py*600+px)*4+3]<128)continue;
-   items.push({x,y,word:words[Math.floor(rand()*words.length)],tone:rand(),phase:rand()*TAU,delay:rand()*.45});
-  }
+ for(let y=-.69;y<=.94;y+=.105)for(let x=-.70;x<=.70;x+=.115){
+  const px=Math.round(300+x*260),py=Math.round(250+y*260);
+  if(px<0||py<0||px>=600||py>=600||pixels[(py*600+px)*4+3]<128)continue;
+  items.push({x,y,word:words[Math.floor(rand()*words.length)],tone:rand(),phase:rand()*TAU,delay:rand()*.45});
  }
 }
 function resize(){
@@ -55,29 +53,52 @@ function resize(){
  ctx.setTransform(dpr,0,0,dpr,0,0);build();
 }
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function pet(e){
+ const unit=Math.min(w*.39,h*.265);
+ const nx=(e.clientX-w/2)/unit,ny=(e.clientY-(h/2+unit*.10))/unit;
+ if(!mctx.isPointInPath(cat,nx,ny))return;
+ const now=performance.now();petUntil=now+1500;petCount++;
+ reply=replies[(petCount-1)%replies.length];replyAt=now;
+ for(let i=0;i<7;i++)hearts.push({x:nx+(rand()-.5)*.24,y:ny+(rand()-.5)*.12,v:.25+rand()*.35,life:1,phase:rand()*TAU});
+}
+canvas.addEventListener('pointerdown',pet,{passive:true});
 function frame(now){
  const t=(now%11000)/11000;
  const reveal=t<.22?ease(t/.22):t<.78?1:1-ease((t-.78)/.22);
+ const petting=now<petUntil?1:0;
  ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
- // Fit the complete cat inside the screen with a generous margin.
  const unit=Math.min(w*.39,h*.265);
- ctx.save();ctx.translate(w/2,h/2+unit*.10);ctx.scale(unit,unit);
+ ctx.save();ctx.translate(w/2,h/2+unit*.10);ctx.scale(unit*(1+petting*.018*Math.sin(now*.018)),unit*(1+petting*.018*Math.sin(now*.018)));
  for(const a of items){
-  const progress=Math.max(0,Math.min(1,(reveal-a.delay*.15)/.85));
-  if(progress<=0)continue;
+  const progress=Math.max(0,Math.min(1,(reveal-a.delay*.15)/.85));if(progress<=0)continue;
   const settled=ease(progress),scatter=1-settled;
   const x=a.x+Math.sin(a.phase*2)*scatter*.22+Math.sin(now*.00045+a.phase)*.003*settled;
   const y=a.y-Math.cos(a.phase*3)*scatter*.24+Math.cos(now*.0004+a.phase)*.003*settled;
   ctx.globalAlpha=(.7+a.tone*.28)*settled;
   ctx.fillStyle=a.tone>.72?'#fff':a.tone>.35?'#d8d8d8':'#858585';
-  ctx.font='bold '+(10/unit)+'px Georgia,serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.word,x,y);
+  ctx.font='bold '+(10/unit)+'px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.word,x,y);
  }
  const face=Math.max(0,Math.min(1,(reveal-.48)/.25));
  ctx.globalAlpha=face;ctx.fillStyle='#fff';
- ctx.beginPath();ctx.ellipse(-.22,-.12,.018,.026,0,0,TAU);ctx.ellipse(.22,-.12,.018,.026,0,0,TAU);ctx.fill();
+ const blink=petting?Math.abs(Math.sin(now*.012))*.02:0;
+ ctx.beginPath();ctx.ellipse(-.22,-.12,.018,.026-blink,0,0,TAU);ctx.ellipse(.22,-.12,.018,.026-blink,0,0,TAU);ctx.fill();
  ctx.beginPath();ctx.moveTo(-.025,-.035);ctx.lineTo(.025,-.035);ctx.lineTo(0,-.01);ctx.closePath();ctx.fill();
- ctx.globalAlpha=1;ctx.restore();requestAnimationFrame(frame);
+ ctx.globalAlpha=1;ctx.restore();
+ // Little floating hearts appear where the kitten is petted.
+ for(const heart of hearts){
+  heart.y-=.006*heart.v;heart.life-=.012;
+  ctx.globalAlpha=Math.max(0,heart.life);
+  ctx.fillStyle='#fff';ctx.font='16px Georgia,serif';
+  ctx.fillText('♡',w/2+heart.x*unit+Math.sin(now*.003+heart.phase)*7,h/2+unit*.10+heart.y*unit);
+ }
+ hearts=hearts.filter(a=>a.life>0);ctx.globalAlpha=1;
+ if(now-replyAt<1250&&reply){
+  ctx.globalAlpha=Math.min(1,(1250-(now-replyAt))/250);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='italic 16px Georgia,serif';
+  ctx.fillText(reply,w/2,h/2+unit*.10+unit*1.22);
+  ctx.globalAlpha=1;
+ }else if(now>replyAt+1250)reply='';
+ requestAnimationFrame(frame);
 }
 addEventListener('resize',resize,{passive:true});resize();requestAnimationFrame(frame);
 })();
